@@ -3,6 +3,7 @@
 import uuid
 from datetime import datetime
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
@@ -111,3 +112,5 @@ class Chunk(_Row, Base):
     page_end: Mapped[int | None]
     text: Mapped[str] = mapped_column(Text)
     content_hash: Mapped[str] = mapped_column(Text)
+    embedding = mapped_column(Vector(768))
+    embedding_model: Mapped[str | None] = mapped_column(Text)

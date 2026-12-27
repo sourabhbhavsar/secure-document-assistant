@@ -32,7 +32,7 @@ run:   ## start the API on http://localhost:8000
 requeue: ## queue unfinished uploads again
 	docker compose exec worker .venv/bin/python -m app.worker.requeue
 
-reindex: ## split every upload again
+reindex: ## split and embed every document again
 	docker compose exec worker .venv/bin/python -m app.worker.reindex
 
 logs:   ## follow the worker's log

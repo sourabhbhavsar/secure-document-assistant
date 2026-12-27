@@ -44,5 +44,6 @@ passwords and tokens.
 | Stored files are not encrypted by the app | Anyone with the storage keys can read every upload | Keys stay in `.env`; storage listens on localhost only |
 | The worker can read every document | A flaw in PDF parsing that runs code would expose all of them | It has no user data or token secret; sandbox it further in M7 |
 | Anyone with the Redis password can add jobs | They can have documents processed again, but jobs are JSON and hold only ids | Listens on localhost only |
+| Document text is sent to the embedding server | With a hosted provider, private text leaves your machine | The default is Ollama, locally; use only synthetic documents with a hosted one |
 | `/docs` is public | Anyone can see the API's shape | Revisit in M7 |
 | Response timing | Differences in timing are not measured | Not planned |

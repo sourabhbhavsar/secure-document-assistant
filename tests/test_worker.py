@@ -18,7 +18,9 @@ def seen(monkeypatch):
     monkeypatch.setenv("REDIS_URL", "redis://unused")
     monkeypatch.setenv("S3_ACCESS_KEY", "a")
     monkeypatch.setenv("S3_SECRET_KEY", "b")
-    monkeypatch.setattr(jobs, "ingest_document", lambda session, storage, i: calls.append(i))
+    monkeypatch.setattr(
+        jobs, "ingest_document", lambda session, storage, embedder, i: calls.append(i)
+    )
     return calls
 
 

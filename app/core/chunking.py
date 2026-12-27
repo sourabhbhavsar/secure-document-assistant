@@ -79,7 +79,8 @@ def _without_margins(pages: list[str]) -> list[str]:
     return ["\n".join(page).strip() for page in lines]
 
 
-def chunk_pages(pages: list[str], limit: int = MAX_CHARS, overlap: int = OVERLAP) -> list[Piece]:
+def join_pages(pages: list[str]) -> tuple[str, list[int], list[int]]:
+    """The pages as one text, with where each begins and its page number."""
     text, starts, numbers = "", [], []
     for number, page in enumerate(_without_margins(pages), start=1):
         if not page:
@@ -89,6 +90,11 @@ def chunk_pages(pages: list[str], limit: int = MAX_CHARS, overlap: int = OVERLAP
         starts.append(len(text))  # where this page begins in the joined text
         numbers.append(number)
         text += page
+    return text, starts, numbers
+
+
+def chunk_pages(pages: list[str], limit: int = MAX_CHARS, overlap: int = OVERLAP) -> list[Piece]:
+    text, starts, numbers = join_pages(pages)
 
     def page_at(offset: int) -> int:
         return numbers[bisect_right(starts, offset) - 1]
