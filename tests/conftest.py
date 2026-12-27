@@ -5,8 +5,11 @@ import secrets
 from pathlib import Path
 
 import pytest
+from alembic import command
+from alembic.config import Config
 
-INIT_DIR = Path(__file__).parent.parent / "db" / "init"
+ROOT = Path(__file__).parent.parent
+INIT_DIR = ROOT / "db" / "init"
 
 
 @pytest.fixture(scope="session")
@@ -48,3 +51,17 @@ def postgres():
         }
     finally:
         container.stop()
+
+
+def alembic_config(url: str) -> Config:
+    config = Config(str(ROOT / "alembic.ini"))
+    config.set_main_option("script_location", str(ROOT / "migrations"))
+    config.set_main_option("sqlalchemy.url", url)
+    return config
+
+
+@pytest.fixture(scope="session")
+def migrated(postgres):
+    """The same database with all migrations applied."""
+    command.upgrade(alembic_config(postgres["owner"]), "head")
+    return postgres

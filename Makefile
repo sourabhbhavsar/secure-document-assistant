@@ -1,4 +1,4 @@
-.PHONY: env up down run test lint
+.PHONY: env up down migrate seed run test lint
 
 env:   ## create .env with random database passwords
 	@test ! -e .env || { echo ".env already exists; delete it first to recreate"; exit 1; }
@@ -11,6 +11,12 @@ up:    ## start Postgres and wait until it is healthy
 
 down:  ## stop services (add -v by hand to delete the data)
 	docker compose down
+
+migrate: ## create or update the tables
+	uv run alembic upgrade head
+
+seed:    ## load Alice, Bob and their documents
+	uv run python -m seed.load
 
 run:   ## start the API on http://localhost:8000
 	uv run uvicorn app.api.main:app --reload
