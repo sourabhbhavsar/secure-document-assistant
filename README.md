@@ -2,7 +2,7 @@
 
 A multi-user document assistant, built as a follow-along tutorial for backend engineers moving into applied AI.
 
-> **Status: M1 is in progress.** Users can log in and read the documents they are allowed to see, row-level security enforces the same rule a second time, and leakage tests check both against random users and documents. The threat model is still to come, and there is no answering yet, so there are no results to report.
+> **Status: M1 is complete.** Users can log in and read the documents they are allowed to see, row-level security enforces the same rule a second time, and leakage tests check both against random users and documents. There is no answering yet, so there are no results to report.
 
 ## What it will be
 
@@ -49,7 +49,7 @@ These rules are fixed. Breaking one needs an ADR that says why.
 
 | # | Milestone | What it adds | Status |
 |---|---|---|---|
-| M1 | Foundation | Login, workspaces, permissions, row-level security, leakage tests | In progress |
+| M1 | Foundation | Login, workspaces, permissions, row-level security, leakage tests | Done |
 | M2 | Async ingestion | Background ingestion, deletion, scanned pages, tables, images, PII checks | Not started |
 | M3 | Permission-aware answering | Filtered retrieval, grounded answers, quote checks, abstention, guardrails | Not started |
 | M4 | Audit and evals | Audit log, tracing, feedback, LLM-as-judge with rubrics, eval gates in CI | Not started |
@@ -85,6 +85,8 @@ curl -s localhost:8000/documents -H 'authorization: Bearer <access_token>'
 ## How leakage is tested
 
 `tests/test_leakage.py` builds random users, workspaces, roles and documents, and compares the core rule, row-level security and the API with a plain-Python model of who may see what. One more test deliberately makes a database policy allow everything and checks that the comparison fails.
+
+The [threat model](docs/threat-model.md) lists each way data could leak, what stops it and which test proves it, along with the gaps still open. The reasons for the design are in [ADR 0001](docs/adr/0001-access-model.md).
 
 ## Free path and hosted path
 

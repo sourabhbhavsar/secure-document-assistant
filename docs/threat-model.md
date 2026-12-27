@@ -1,0 +1,39 @@
+# Threat model (M1)
+
+## What we protect
+
+Documents a user is not allowed to read: their content, title and existence. Also
+passwords and tokens.
+
+## Who we defend against
+
+- A logged-in user trying to read another user's or another workspace's documents.
+- Someone with no account.
+- Our own mistakes: a new query, route or table that forgets a check.
+
+## Leak paths
+
+| # | Leak path | What stops it | Test |
+|---|---|---|---|
+| 1 | A user requests a hidden document by its id | One access rule; 404, the same as a missing document | `test_access.py::test_a_hidden_document_looks_exactly_like_a_missing_one` |
+| 2 | A combination of roles, workspaces and visibility that nobody thought of | Comparison against a simple model of the rule | `test_leakage.py::test_no_user_ever_sees_a_document_they_may_not` |
+| 3 | A query forgets the permission filter | Row-level security | `test_layers.py::test_database_filters_a_query_that_has_no_where_clause` |
+| 4 | A pooled connection keeps the previous user's identity | The identity lasts one transaction only | `test_layers.py::test_identity_does_not_stay_on_a_pooled_connection` |
+| 5 | The API connects with a role that skips the policies | The app role is not a superuser, cannot bypass, owns no tables | `test_database.py::test_app_role_cannot_bypass_row_level_security`, `test_threats.py::test_app_role_owns_no_tables` |
+| 6 | A new table has no row-level security | Every table is checked | `test_threats.py::test_every_table_has_row_level_security` |
+| 7 | A new route has no login check | Every route is checked | `test_access.py::test_every_route_needs_a_token_unless_listed_as_public` |
+| 8 | A forged, expired or unsigned token | Signature, algorithm and expiry checks | `test_auth.py::test_untrustworthy_tokens_are_rejected` |
+| 9 | A removed member uses a token that is still valid | Membership is read from the database on every request | `test_access.py::test_leaving_the_workspace_removes_access_at_once` |
+| 10 | Login replies reveal which emails have accounts | One reply for every failure | `test_login.py::test_wrong_password_and_unknown_email_look_the_same` |
+| 11 | Private text or secrets end up in logs | Only method, path, status and error type are logged | `test_threats.py::test_logs_hold_no_passwords_tokens_or_document_text` |
+
+## Gaps we know about
+
+| Gap | Effect | Plan |
+|---|---|---|
+| `users` has no row-level security | The app role can read every email and password hash, so an injection flaw would expose them | Accepted for now: login must find a user before anyone is identified |
+| The app sets the user id itself | Anyone who can run SQL as the app role can act as any user | Inherent in this design. Queries are built with bound parameters |
+| No login rate limit | Passwords can be guessed repeatedly | M7 |
+| No logout or token revocation | A stolen token works until it expires (15 minutes) | Accepted |
+| `/docs` is public | Anyone can see the API's shape | Revisit in M7 |
+| Response timing | Differences in timing are not measured | Not planned |
