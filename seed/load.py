@@ -10,6 +10,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.core.auth import hash_password
 from app.db.models import Document, Membership, User, Workspace
 
 DOCUMENTS = Path(__file__).parent / "documents"
@@ -23,10 +24,14 @@ def seed_id(name: str) -> uuid.UUID:
 ALICE, BOB, COMPANY = seed_id("alice"), seed_id("bob"), seed_id("company")
 
 
-def load(url: str) -> None:
+def load(url: str, password: str) -> None:
+    password_hash = hash_password(password)
     with Session(create_engine(url)) as session, session.begin():
-        session.merge(User(id=ALICE, email="alice@example.com", name="Alice (HR)"))
-        session.merge(User(id=BOB, email="bob@example.com", name="Bob (Engineering)"))
+        for user_id, email, name in [
+            (ALICE, "alice@example.com", "Alice (HR)"),
+            (BOB, "bob@example.com", "Bob (Engineering)"),
+        ]:
+            session.merge(User(id=user_id, email=email, name=name, password_hash=password_hash))
         session.merge(Workspace(id=COMPANY, name="Company"))
         session.flush()  # memberships need the users and the workspace to exist
         session.merge(Membership(workspace_id=COMPANY, user_id=ALICE, role="owner"))
@@ -50,8 +55,8 @@ def load(url: str) -> None:
 
 
 if __name__ == "__main__":
-    owner_url = get_settings().migration_database_url
-    if not owner_url:
-        raise SystemExit("MIGRATION_DATABASE_URL is not set")
-    load(owner_url)
+    settings = get_settings()
+    if not settings.migration_database_url or not settings.seed_password:
+        raise SystemExit("MIGRATION_DATABASE_URL and SEED_PASSWORD must be set")
+    load(settings.migration_database_url, settings.seed_password.get_secret_value())
     print("seed data loaded")
