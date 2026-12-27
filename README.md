@@ -70,10 +70,12 @@ make up      # starts Postgres with pgvector
 make migrate # creates the tables
 make seed    # loads Alice, Bob and their documents
 make test
-make run     # then open http://localhost:8000/ready
+make run     # then open http://localhost:8000
 ```
 
-Log in as Alice (or `bob@example.com`) with the `SEED_PASSWORD` from your `.env`:
+Open http://localhost:8000 and log in as Alice (or `bob@example.com`) with the `SEED_PASSWORD`
+from your `.env`. The page is a small test client, plain HTML and JavaScript in `app/web/`.
+You can also call the API directly:
 
 ```
 curl -s localhost:8000/login -H 'content-type: application/json' \
@@ -107,6 +109,7 @@ The free path is slower, and answer quality and attack resistance can differ, so
 ```
 app/
   api/        FastAPI routes, login
+  web/        test page (plain HTML, CSS, JavaScript)
   core/       permissions, retrieval, answering, guardrails
   agent/      LangGraph graph and tools
   mcp/        remote MCP server
