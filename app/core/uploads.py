@@ -4,9 +4,11 @@ import hashlib
 import uuid
 from pathlib import PurePosixPath
 
+import structlog
 from sqlalchemy.orm import Session
 
 from app.core import access
+from app.core.queue import JobQueue
 from app.core.storage import Storage
 from app.db.models import Document
 
@@ -45,6 +47,7 @@ def _check_content(title: str, data: bytes) -> None:
 def upload_document(
     session: Session,
     storage: Storage,
+    queue: JobQueue,
     user_id: uuid.UUID,
     workspace_id: uuid.UUID,
     filename: str,
@@ -81,4 +84,10 @@ def upload_document(
     except Exception:
         storage.delete(f"documents/{document_id}")
         raise
+    # After the commit, so the worker cannot look for a row that is not there yet.
+    try:
+        queue.enqueue(document_id)
+    except Exception as error:
+        # The upload is safe. 'make requeue' picks it up once the queue is back.
+        structlog.get_logger().warning("enqueue_failed", error=type(error).__name__)
     return document

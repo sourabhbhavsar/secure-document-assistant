@@ -1,0 +1,6 @@
+# Nothing secret or local goes into an image.
+*
+!pyproject.toml
+!uv.lock
+!app
+**/__pycache__

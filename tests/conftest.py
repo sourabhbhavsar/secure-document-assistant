@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.api.main import app
 from app.config import Settings, get_settings
+from app.core.queue import get_queue
 from app.core.storage import get_storage
 from app.db.engine import get_session
 from seed.load import load
@@ -30,6 +31,7 @@ def postgres():
 
     owner_password = secrets.token_hex(16)
     app_password = secrets.token_hex(16)
+    worker_password = secrets.token_hex(16)
     try:
         container = (
             PostgresContainer(
@@ -39,6 +41,7 @@ def postgres():
                 dbname="documents",
             )
             .with_env("APP_DB_PASSWORD", app_password)
+            .with_env("WORKER_DB_PASSWORD", worker_password)
             .with_volume_mapping(str(INIT_DIR), "/scripts", mode="ro")
             .start()
         )
@@ -49,16 +52,18 @@ def postgres():
         pytest.skip(f"Docker is not available: {error}")
 
     try:
-        # Run the same script that Docker Compose runs, so the tests check the real setup.
-        code, output = container.exec(["bash", "/scripts/01-app-role.sh"])
-        if code != 0:
-            raise RuntimeError(f"database setup failed: {output.decode()}")
+        # Run the same scripts that Docker Compose runs, so the tests check the real setup.
+        for script in ("01-app-role.sh", "02-worker-role.sh"):
+            code, output = container.exec(["bash", f"/scripts/{script}"])
+            if code != 0:
+                raise RuntimeError(f"database setup failed: {output.decode()}")
         host = container.get_container_host_ip()
         port = container.get_exposed_port(5432)
         location = f"{host}:{port}/documents"
         yield {
             "owner": f"postgresql+psycopg://owner:{owner_password}@{location}",
             "app": f"postgresql+psycopg://app:{app_password}@{location}",
+            "worker": f"postgresql+psycopg://worker:{worker_password}@{location}",
         }
     finally:
         container.stop()
@@ -97,8 +102,23 @@ def storage():
     return MemoryStorage()
 
 
+class MemoryQueue:
+    def __init__(self):
+        self.jobs, self.broken = [], False
+
+    def enqueue(self, document_id):
+        if self.broken:
+            raise ConnectionError("queue is down")
+        self.jobs.append(document_id)
+
+
 @pytest.fixture
-def client(migrated, storage):
+def queue():
+    return MemoryQueue()
+
+
+@pytest.fixture
+def client(migrated, storage, queue):
     """The real API, connected as the restricted app role, with the seed data loaded."""
     load(migrated["owner"], PASSWORD)
     engine = create_engine(migrated["app"])
@@ -111,6 +131,7 @@ def client(migrated, storage):
     app.dependency_overrides[get_session] = session
     app.dependency_overrides[get_settings] = lambda: settings
     app.dependency_overrides[get_storage] = lambda: storage
+    app.dependency_overrides[get_queue] = lambda: queue
     yield TestClient(app)
     app.dependency_overrides.clear()
 

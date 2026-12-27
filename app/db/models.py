@@ -9,6 +9,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     MetaData,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -94,3 +95,19 @@ class Document(_Row, Base):
     storage_key: Mapped[str | None] = mapped_column(Text)
     content_hash: Mapped[str | None] = mapped_column(Text)
     size_bytes: Mapped[int | None]
+    # Why processing failed. Shown to people who may read the document.
+    error: Mapped[str | None] = mapped_column(Text)
+
+
+class Chunk(_Row, Base):
+    """A searchable piece of a document. Who may read it follows from the document."""
+
+    __tablename__ = "chunks"
+    __table_args__ = (UniqueConstraint("document_id", "position", name="uq_chunks_document_id"),)
+
+    document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
+    position: Mapped[int]
+    page: Mapped[int | None]  # first page, PDFs only
+    page_end: Mapped[int | None]
+    text: Mapped[str] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(Text)
