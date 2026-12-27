@@ -8,6 +8,8 @@ dependencies = [
     "pydantic-settings",
     "sqlalchemy>=2",
     "alembic",
+    "argon2-cffi",
+    "pyjwt",
     "psycopg[binary]",
     "structlog",
 ]

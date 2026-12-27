@@ -44,7 +44,7 @@ class User(_Row, Base):
 
     email: Mapped[str] = mapped_column(Text, unique=True)
     name: Mapped[str] = mapped_column(Text)
-    # Empty until login arrives in step 3. A user without a hash cannot log in.
+    # Argon2 hash. A user without one cannot log in.
     password_hash: Mapped[str | None] = mapped_column(Text)
 
 

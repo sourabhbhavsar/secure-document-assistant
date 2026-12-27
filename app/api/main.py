@@ -1,11 +1,24 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Response
 
+from app.api import auth
+from app.config import get_settings
 from app.db.engine import database_is_up, get_engine
 from app.logs import configure_logging, request_context
 
 configure_logging()
-app = FastAPI(title="Secure Document Assistant")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    get_settings()  # refuse to start with missing or unsafe settings
+    yield
+
+
+app = FastAPI(title="Secure Document Assistant", lifespan=lifespan)
 app.middleware("http")(request_context)
+app.include_router(auth.router)
 
 
 @app.get("/health")

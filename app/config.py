@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,6 +14,19 @@ class Settings(BaseSettings):
     database_url: str
     # Owner role, used only by migrations and seeding. The API does not need it.
     migration_database_url: str | None = None
+    # Signs login tokens. Anyone who knows it can log in as anyone.
+    jwt_secret: SecretStr
+    access_token_minutes: int = 15
+    # Password given to the synthetic users by 'make seed'. Local development only.
+    seed_password: SecretStr | None = None
+
+    @field_validator("jwt_secret")
+    @classmethod
+    def _strong_secret(cls, value: SecretStr) -> SecretStr:
+        secret = value.get_secret_value()
+        if len(secret) < 32 or secret.startswith("change-me"):
+            raise ValueError("JWT_SECRET must be a random value of at least 32 characters")
+        return value
 
 
 @lru_cache

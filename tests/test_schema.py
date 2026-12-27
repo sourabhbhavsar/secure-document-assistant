@@ -95,8 +95,8 @@ def test_app_role_cannot_write_or_change_the_schema(migrated, statement):
 
 
 def test_seed_loads_twice_without_duplicates(migrated):
-    load(migrated["owner"])
-    load(migrated["owner"])
+    load(migrated["owner"], "test-password")
+    load(migrated["owner"], "test-password")
     with Session(create_engine(migrated["owner"])) as session:
         assert session.scalar(select(func.count()).select_from(Document)) == 3
         salary = session.get(Document, seed_id("salary-bands-2026.md"))

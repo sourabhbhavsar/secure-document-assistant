@@ -64,13 +64,21 @@ Work through them in order, because each depends on the one before.
 You need Docker and [uv](https://docs.astral.sh/uv/).
 
 ```
-make env     # creates .env with random database passwords
+make env     # creates .env with random passwords and secrets
 uv sync      # installs Python 3.12 and the dependencies
 make up      # starts Postgres with pgvector
 make migrate # creates the tables
 make seed    # loads Alice, Bob and their documents
 make test
 make run     # then open http://localhost:8000/ready
+```
+
+Log in as Alice (or `bob@example.com`) with the `SEED_PASSWORD` from your `.env`:
+
+```
+curl -s localhost:8000/login -H 'content-type: application/json' \
+  -d '{"email":"alice@example.com","password":"<SEED_PASSWORD>"}'
+curl -s localhost:8000/me -H 'authorization: Bearer <access_token>'
 ```
 
 ## Free path and hosted path
