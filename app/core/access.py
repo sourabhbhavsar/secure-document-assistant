@@ -1,0 +1,41 @@
+"""Who may read a document. This is the only place in the application that decides it.
+
+A user may read a document when both are true:
+  1. they are a member of the document's workspace, and
+  2. the document is visible to the workspace, or they own it.
+
+The rule is a SQL condition, so the database filters before returning anything. The same
+condition can later sit inside the search query, filtering before ranking.
+
+Every function takes the id of the authenticated user. It must come from the token,
+never from anything the caller or a model sends.
+"""
+
+import uuid
+from collections.abc import Sequence
+
+from sqlalchemy import ColumnElement, and_, exists, or_, select
+from sqlalchemy.orm import Session
+
+from app.db.models import Document, Membership
+
+
+def readable_by(user_id: uuid.UUID) -> ColumnElement[bool]:
+    """A WHERE condition that keeps only the documents this user may read."""
+    is_member = exists().where(
+        Membership.workspace_id == Document.workspace_id,
+        Membership.user_id == user_id,
+    )
+    visible = or_(Document.visibility == "workspace", Document.owner_id == user_id)
+    return and_(is_member, visible)
+
+
+def list_documents(session: Session, user_id: uuid.UUID) -> Sequence[Document]:
+    query = select(Document).where(readable_by(user_id)).order_by(Document.title, Document.id)
+    return session.scalars(query).all()
+
+
+def get_document(session: Session, user_id: uuid.UUID, document_id: uuid.UUID) -> Document | None:
+    """None both when the document does not exist and when the user may not read it."""
+    query = select(Document).where(Document.id == document_id, readable_by(user_id))
+    return session.scalars(query).one_or_none()
