@@ -2,7 +2,7 @@
 
 A multi-user document assistant, built as a follow-along tutorial for backend engineers moving into applied AI.
 
-> **Status: nothing is built yet.** This repository holds only the plan, the diagrams and the empty skeleton. No milestone has started. Nothing here has results, users or production use, and the code described below does not exist yet.
+> **Status: M1 is in progress.** The API skeleton runs and can be tested. There is no login, no documents and no answering yet, so there are no results to report.
 
 ## What it will be
 
@@ -49,7 +49,7 @@ These rules are fixed. Breaking one needs an ADR that says why.
 
 | # | Milestone | What it adds | Status |
 |---|---|---|---|
-| M1 | Foundation | Login, workspaces, permissions, row-level security, leakage tests | Not started |
+| M1 | Foundation | Login, workspaces, permissions, row-level security, leakage tests | In progress |
 | M2 | Async ingestion | Background ingestion, deletion, scanned pages, tables, images, PII checks | Not started |
 | M3 | Permission-aware answering | Filtered retrieval, grounded answers, quote checks, abstention, guardrails | Not started |
 | M4 | Audit and evals | Audit log, tracing, feedback, LLM-as-judge with rubrics, eval gates in CI | Not started |
@@ -58,6 +58,18 @@ These rules are fixed. Breaking one needs an ADR that says why.
 | M7 | Deployment (optional) | Google Cloud deployment, monitoring, teardown | Not started |
 
 Work through them in order, because each depends on the one before.
+
+## Run it
+
+You need Docker and [uv](https://docs.astral.sh/uv/).
+
+```
+cp .env.example .env
+uv sync      # installs Python 3.12 and the dependencies
+make up      # starts Postgres with pgvector
+make test
+make run     # then open http://localhost:8000/ready
+```
 
 ## Free path and hosted path
 
@@ -84,6 +96,7 @@ app/
   worker/     ingestion jobs
   db/         models, RLS policies
 migrations/   Alembic migrations
+db/init/      first-run database setup (restricted app role)
 evals/        golden set, rubrics, judge prompts, results
 tests/        unit, leakage and property-based tests
 seed/         synthetic users and documents
