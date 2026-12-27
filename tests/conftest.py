@@ -7,9 +7,19 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
+
+from app.api.main import app
+from app.config import Settings, get_settings
+from app.db.engine import get_session
+from seed.load import load
 
 ROOT = Path(__file__).parent.parent
 INIT_DIR = ROOT / "db" / "init"
+SECRET = "t" * 40
+PASSWORD = "test-password"
 
 
 @pytest.fixture(scope="session")
@@ -65,3 +75,28 @@ def migrated(postgres):
     """The same database with all migrations applied."""
     command.upgrade(alembic_config(postgres["owner"]), "head")
     return postgres
+
+
+@pytest.fixture
+def client(migrated):
+    """The real API, connected as the restricted app role, with the seed data loaded."""
+    load(migrated["owner"], PASSWORD)
+    engine = create_engine(migrated["app"])
+
+    def session():
+        with Session(engine) as s:
+            yield s
+
+    settings = Settings(_env_file=None, database_url=migrated["app"], jwt_secret=SECRET)
+    app.dependency_overrides[get_session] = session
+    app.dependency_overrides[get_settings] = lambda: settings
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+def login(client, email, password=PASSWORD):
+    return client.post("/login", json={"email": email, "password": password})
+
+
+def bearer(token):
+    return {"authorization": f"Bearer {token}"}

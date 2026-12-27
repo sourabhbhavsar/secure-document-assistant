@@ -2,7 +2,7 @@
 
 A multi-user document assistant, built as a follow-along tutorial for backend engineers moving into applied AI.
 
-> **Status: M1 is in progress.** The API skeleton runs and can be tested. There is no login, no documents and no answering yet, so there are no results to report.
+> **Status: M1 is in progress.** Users can log in and read the documents they are allowed to see. Row-level security, the wider leakage tests and the threat model are still to come, and there is no answering yet, so there are no results to report.
 
 ## What it will be
 
@@ -79,6 +79,7 @@ Log in as Alice (or `bob@example.com`) with the `SEED_PASSWORD` from your `.env`
 curl -s localhost:8000/login -H 'content-type: application/json' \
   -d '{"email":"alice@example.com","password":"<SEED_PASSWORD>"}'
 curl -s localhost:8000/me -H 'authorization: Bearer <access_token>'
+curl -s localhost:8000/documents -H 'authorization: Bearer <access_token>'
 ```
 
 ## Free path and hosted path
