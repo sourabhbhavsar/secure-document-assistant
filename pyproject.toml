@@ -13,6 +13,7 @@ dependencies = [
     "psycopg[binary]",
     "structlog",
     "boto3",
+    "langchain-text-splitters",
     "python-multipart",
     "pypdf",
     "redis",

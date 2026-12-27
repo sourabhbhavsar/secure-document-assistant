@@ -27,6 +27,7 @@ def replace_chunks(session: Session, document: Document, pieces) -> None:
             document_id=document.id,
             position=position,
             page=piece.page,
+            page_end=piece.page_end,
             text=piece.text,
             content_hash=hashlib.sha256(piece.text.encode()).hexdigest(),
         )

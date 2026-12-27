@@ -1,4 +1,4 @@
-.PHONY: env up down migrate seed run requeue logs test lint
+.PHONY: env up down migrate seed run requeue reindex logs test lint
 
 env:   ## create .env with random passwords and secrets
 	@test ! -e .env || { echo ".env already exists; delete it first to recreate"; exit 1; }
@@ -31,6 +31,9 @@ run:   ## start the API on http://localhost:8000
 
 requeue: ## queue unfinished uploads again
 	docker compose exec worker .venv/bin/python -m app.worker.requeue
+
+reindex: ## split every upload again
+	docker compose exec worker .venv/bin/python -m app.worker.reindex
 
 logs:   ## follow the worker's log
 	docker compose logs -f worker

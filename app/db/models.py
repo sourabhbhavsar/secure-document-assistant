@@ -107,6 +107,7 @@ class Chunk(_Row, Base):
 
     document_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
     position: Mapped[int]
-    page: Mapped[int | None]  # PDFs only
+    page: Mapped[int | None]  # first page, PDFs only
+    page_end: Mapped[int | None]
     text: Mapped[str] = mapped_column(Text)
     content_hash: Mapped[str] = mapped_column(Text)
