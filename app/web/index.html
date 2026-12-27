@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Secure Document Assistant</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Secure Document Assistant</h1>
+    <div id="who" hidden>
+      <span id="user-name"></span>
+      <span id="user-role" class="badge"></span>
+      <button id="logout" class="ghost">Log out</button>
+    </div>
+  </header>
+
+  <main id="login-view">
+    <form id="login" class="card narrow">
+      <h2>Log in</h2>
+      <label>Email
+        <input id="email" type="email" list="people" value="alice@example.com" required>
+      </label>
+      <datalist id="people">
+        <option value="alice@example.com"></option>
+        <option value="bob@example.com"></option>
+      </datalist>
+      <label>Password
+        <input id="password" type="password" placeholder="SEED_PASSWORD from .env" required>
+      </label>
+      <button>Log in</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <main id="app-view" class="columns" hidden>
+    <section class="card">
+      <h2>Your documents</h2>
+      <ul id="documents"></ul>
+      <form id="by-id">
+        <label>Open by ID
+          <input id="document-id" placeholder="Paste a document ID" required>
+        </label>
+        <button class="ghost">Open</button>
+      </form>
+      <p class="hint">Copy the ID of a private file, log in as someone else, and try to open it.</p>
+    </section>
+
+    <section class="card">
+      <h2 id="title">No document selected</h2>
+      <p id="meta" class="hint"></p>
+      <pre id="content"></pre>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
