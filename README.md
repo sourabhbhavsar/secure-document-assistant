@@ -2,7 +2,7 @@
 
 A multi-user document assistant, built as a follow-along tutorial for backend engineers moving into applied AI.
 
-> **Status: M1 is complete.** Users can log in and read the documents they are allowed to see, row-level security enforces the same rule a second time, and leakage tests check both against random users and documents. There is no answering yet, so there are no results to report.
+> **Status: M1 is complete, M2 is in progress.** Users can log in and read the documents they are allowed to see, row-level security enforces the same rule a second time, and leakage tests check both against random users and documents. Uploads are stored and queued, but not processed yet. There is no answering yet, so there are no results to report.
 
 ## What it will be
 
@@ -50,7 +50,7 @@ These rules are fixed. Breaking one needs an ADR that says why.
 | # | Milestone | What it adds | Status |
 |---|---|---|---|
 | M1 | Foundation | Login, workspaces, permissions, row-level security, leakage tests | Done |
-| M2 | Async ingestion | Background ingestion, deletion, scanned pages, tables, images, PII checks | Not started |
+| M2 | Async ingestion | Background ingestion, deletion, scanned pages, tables, images, PII checks | In progress |
 | M3 | Permission-aware answering | Filtered retrieval, grounded answers, quote checks, abstention, guardrails | Not started |
 | M4 | Audit and evals | Audit log, tracing, feedback, LLM-as-judge with rubrics, eval gates in CI | Not started |
 | M5 | Agent path | Agent path, model routing, remote MCP | Not started |
@@ -66,7 +66,7 @@ You need Docker and [uv](https://docs.astral.sh/uv/).
 ```
 make env     # creates .env with random passwords and secrets
 uv sync      # installs Python 3.12 and the dependencies
-make up      # starts Postgres with pgvector
+make up      # starts Postgres with pgvector and file storage (SeaweedFS)
 make migrate # creates the tables
 make seed    # loads Alice, Bob and their documents
 make test

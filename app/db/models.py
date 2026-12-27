@@ -15,6 +15,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 ROLES = ("owner", "editor", "viewer")
 VISIBILITIES = ("workspace", "private")
+STATUSES = ("queued", "processing", "ready", "failed")
 
 
 def _one_of(column: str, values: tuple[str, ...]) -> str:
@@ -74,6 +75,7 @@ class Document(_Row, Base):
     __tablename__ = "documents"
     __table_args__ = (
         CheckConstraint(_one_of("visibility", VISIBILITIES), name="visibility"),
+        CheckConstraint(_one_of("status", STATUSES), name="status"),
         # The owner must be a member of the document's workspace.
         ForeignKeyConstraint(
             ["workspace_id", "owner_id"],
@@ -87,3 +89,8 @@ class Document(_Row, Base):
     content: Mapped[str] = mapped_column(Text)
     # No default: whoever creates a document has to decide who can read it.
     visibility: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, server_default="queued")
+    # Where the uploaded file is kept. Empty for the seeded documents.
+    storage_key: Mapped[str | None] = mapped_column(Text)
+    content_hash: Mapped[str | None] = mapped_column(Text)
+    size_bytes: Mapped[int | None]

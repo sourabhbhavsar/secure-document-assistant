@@ -4,11 +4,13 @@ env:   ## create .env with random passwords and secrets
 	@test ! -e .env || { echo ".env already exists; delete it first to recreate"; exit 1; }
 	@sed -e "s/^OWNER_DB_PASSWORD=$$/OWNER_DB_PASSWORD=$$(openssl rand -hex 16)/" \
 	     -e "s/^APP_DB_PASSWORD=$$/APP_DB_PASSWORD=$$(openssl rand -hex 16)/" \
+	     -e "s/^S3_ACCESS_KEY=$$/S3_ACCESS_KEY=$$(openssl rand -hex 8)/" \
+	     -e "s/^S3_SECRET_KEY=$$/S3_SECRET_KEY=$$(openssl rand -hex 24)/" \
 	     -e "s/^JWT_SECRET=$$/JWT_SECRET=$$(openssl rand -hex 32)/" \
 	     -e "s/^SEED_PASSWORD=$$/SEED_PASSWORD=$$(openssl rand -hex 8)/" .env.example > .env
 	@echo "wrote .env"
 
-up:    ## start Postgres and wait until it is healthy
+up:    ## start Postgres and file storage
 	docker compose up -d --wait
 
 down:  ## stop services (add -v by hand to delete the data)

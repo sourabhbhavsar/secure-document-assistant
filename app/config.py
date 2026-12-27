@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     # Password given to the synthetic users by 'make seed'. Local development only.
     seed_password: SecretStr | None = None
 
+    # Original files. Any S3-compatible store works.
+    s3_endpoint: str = "http://localhost:8333"
+    s3_bucket: str = "documents"
+    s3_access_key: SecretStr | None = None
+    s3_secret_key: SecretStr | None = None
+    max_upload_mb: int = 10
+
     @field_validator("jwt_secret")
     @classmethod
     def _strong_secret(cls, value: SecretStr) -> SecretStr:

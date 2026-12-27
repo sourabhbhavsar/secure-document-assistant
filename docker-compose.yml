@@ -1,4 +1,4 @@
-# Local development services. Later milestones add Redis and MinIO (M2) and Langfuse (M4).
+# Local development services. Later steps add Redis (M2) and Langfuse (M4).
 name: secure-document-assistant
 
 services:
@@ -23,5 +23,18 @@ services:
       timeout: 3s
       retries: 30
 
+  storage:
+    # S3-compatible file storage for the original uploads.
+    image: chrislusf/seaweedfs
+    environment:
+      # Without these SeaweedFS accepts anyone, so Compose refuses to start without them.
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY:?add S3_ACCESS_KEY to .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY:?add S3_SECRET_KEY to .env}
+    ports:
+      - "127.0.0.1:8333:8333"
+    volumes:
+      - filedata:/data
+
 volumes:
   pgdata:
+  filedata:

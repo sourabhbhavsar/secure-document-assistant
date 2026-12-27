@@ -1,4 +1,4 @@
-# Threat model (M1)
+# Threat model (M1, M2)
 
 ## What we protect
 
@@ -26,6 +26,9 @@ passwords and tokens.
 | 9 | A removed member uses a token that is still valid | Membership is read from the database on every request | `test_access.py::test_leaving_the_workspace_removes_access_at_once` |
 | 10 | Login replies reveal which emails have accounts | One reply for every failure | `test_login.py::test_wrong_password_and_unknown_email_look_the_same` |
 | 11 | Private text or secrets end up in logs | Only method, path, status and error type are logged | `test_threats.py::test_logs_hold_no_passwords_tokens_or_document_text` |
+| 12 | A user adds a document as someone else, or to a workspace they may not write to | Core check, then a row-level security insert policy | `test_upload.py::test_database_refuses_an_insert_the_core_rule_should_have`, `test_upload.py::test_a_viewer_may_not_upload` |
+| 13 | A file name chooses where the file is stored | The storage key comes from a new id | `test_upload.py::test_the_file_name_cannot_choose_the_storage_path` |
+| 14 | A file is not what its name claims | Type and size checks on the content | `test_upload.py::test_bad_files_are_refused_and_nothing_is_stored` |
 
 ## Gaps we know about
 
@@ -35,5 +38,7 @@ passwords and tokens.
 | The app sets the user id itself | Anyone who can run SQL as the app role can act as any user | Inherent in this design. Queries are built with bound parameters |
 | No login rate limit | Passwords can be guessed repeatedly | M7 |
 | No logout or token revocation | A stolen token works until it expires (15 minutes) | Accepted |
+| The size limit applies after the request has arrived | A huge request can fill temporary disk, even without logging in | Limit it at the proxy in M7 |
+| Stored files are not encrypted by the app | Anyone with the storage keys can read every upload | Keys stay in `.env`; storage listens on localhost only |
 | `/docs` is public | Anyone can see the API's shape | Revisit in M7 |
 | Response timing | Differences in timing are not measured | Not planned |
