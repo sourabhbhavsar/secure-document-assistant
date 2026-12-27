@@ -2,7 +2,7 @@
 
 A multi-user document assistant, built as a follow-along tutorial for backend engineers moving into applied AI.
 
-> **Status: M1 is in progress.** Users can log in and read the documents they are allowed to see, and Postgres row-level security enforces the same rule a second time. The wider leakage tests and the threat model are still to come, and there is no answering yet, so there are no results to report.
+> **Status: M1 is in progress.** Users can log in and read the documents they are allowed to see, row-level security enforces the same rule a second time, and leakage tests check both against random users and documents. The threat model is still to come, and there is no answering yet, so there are no results to report.
 
 ## What it will be
 
@@ -81,6 +81,10 @@ curl -s localhost:8000/login -H 'content-type: application/json' \
 curl -s localhost:8000/me -H 'authorization: Bearer <access_token>'
 curl -s localhost:8000/documents -H 'authorization: Bearer <access_token>'
 ```
+
+## How leakage is tested
+
+`tests/test_leakage.py` builds random users, workspaces, roles and documents, and compares the core rule, row-level security and the API with a plain-Python model of who may see what. One more test deliberately makes a database policy allow everything and checks that the comparison fails.
 
 ## Free path and hosted path
 

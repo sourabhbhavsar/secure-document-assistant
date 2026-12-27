@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "httpx", "testcontainers[postgres]", "ruff"]
+dev = ["pytest", "hypothesis", "httpx", "testcontainers[postgres]", "ruff"]
 
 [tool.uv]
 package = false
