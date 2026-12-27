@@ -11,6 +11,8 @@ class Settings(BaseSettings):
     app_env: str = "development"
     # No default: the API should fail loudly at startup rather than guess a database.
     database_url: str
+    # Owner role, used only by migrations and seeding. The API does not need it.
+    migration_database_url: str | None = None
 
 
 @lru_cache

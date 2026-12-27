@@ -12,7 +12,7 @@ The hard part is not the answering. It is making sure that a document a user can
 
 ## The running example
 
-- **Alice** works in HR. She uploads `salary-bands-2026.pdf`, a private file.
+- **Alice** works in HR. She uploads `salary-bands-2026.md`, a private file.
 - **Bob** works in Engineering. He can see the shared `engineering-handbook.md`.
 - Bob asks: *"What are the salary bands?"*
 
@@ -67,6 +67,8 @@ You need Docker and [uv](https://docs.astral.sh/uv/).
 make env     # creates .env with random database passwords
 uv sync      # installs Python 3.12 and the dependencies
 make up      # starts Postgres with pgvector
+make migrate # creates the tables
+make seed    # loads Alice, Bob and their documents
 make test
 make run     # then open http://localhost:8000/ready
 ```
