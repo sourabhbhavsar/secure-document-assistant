@@ -1,0 +1,4 @@
+# Placeholder. No services are defined yet; they arrive with the milestones
+# that need them (Postgres in M1, Redis and MinIO in M2, Langfuse in M4).
+name: secure-document-assistant
+services: {}

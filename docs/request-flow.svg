@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="780" viewBox="0 0 1000 780" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1000" height="780" fill="#ffffff"/>
+
+  <!-- main chain: x 60..540 -->
+  <!-- 0 question -->
+  <rect x="60" y="60" width="480" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+  <text x="80" y="84" font-size="15" font-weight="600" fill="#1f2328">Question + user token</text>
+  <text x="80" y="104" font-size="12" fill="#57606a">identity comes from the token, never from the model</text>
+
+  <!-- 1 input guards -->
+  <rect x="60" y="138" width="480" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+  <text x="80" y="162" font-size="15" font-weight="600" fill="#1f2328">1. Input guards</text>
+  <text x="80" y="182" font-size="12" fill="#57606a">length limits, instruction-like text, rate limit</text>
+
+  <!-- 2 retrieval -->
+  <rect x="60" y="216" width="480" height="56" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+  <text x="80" y="240" font-size="15" font-weight="600" fill="#1f2328">2. Permission-filtered retrieval and rerank</text>
+  <text x="80" y="260" font-size="12" fill="#57606a">filter in the SQL query first, then vector search and rerank</text>
+
+  <!-- 3 sufficiency gate -->
+  <rect x="60" y="294" width="480" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+  <text x="80" y="318" font-size="15" font-weight="600" fill="#1f2328">3. Sufficiency gate</text>
+  <text x="80" y="338" font-size="12" fill="#57606a">are the permitted passages good enough to answer from?</text>
+
+  <!-- 4 grounded generation -->
+  <rect x="60" y="372" width="480" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+  <text x="80" y="396" font-size="15" font-weight="600" fill="#1f2328">4. Grounded generation</text>
+  <text x="80" y="416" font-size="12" fill="#57606a">passages marked untrusted, no tools, claims with exact quotes</text>
+
+  <!-- 5 schema check -->
+  <rect x="60" y="450" width="480" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+  <text x="80" y="474" font-size="15" font-weight="600" fill="#1f2328">5. Structured output check</text>
+  <text x="80" y="494" font-size="12" fill="#57606a">validate against the Pydantic schema, retry once</text>
+
+  <!-- 6 claim verification -->
+  <rect x="60" y="528" width="480" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+  <text x="80" y="552" font-size="15" font-weight="600" fill="#1f2328">6. Claim verification</text>
+  <text x="80" y="572" font-size="12" fill="#57606a">quote exists in the cited chunk, and the user may read it</text>
+
+  <!-- 7 output guards -->
+  <rect x="60" y="606" width="480" height="56" rx="8" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>
+  <text x="80" y="630" font-size="15" font-weight="600" fill="#1f2328">7. Output guards</text>
+  <text x="80" y="650" font-size="12" fill="#57606a">unknown links, secrets, personal data, system prompt</text>
+
+  <!-- 8 answer -->
+  <rect x="60" y="684" width="480" height="56" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+  <text x="80" y="708" font-size="15" font-weight="600" fill="#1f2328">Cited answer</text>
+  <text x="80" y="728" font-size="12" fill="#57606a">every claim has a verified quote; traced and written to the audit log</text>
+
+  <!-- main chain arrows -->
+  <line x1="300" y1="116" x2="300" y2="138" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="300" y1="194" x2="300" y2="216" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="300" y1="272" x2="300" y2="294" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="300" y1="350" x2="300" y2="372" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="300" y1="428" x2="300" y2="450" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="300" y1="506" x2="300" y2="528" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="300" y1="584" x2="300" y2="606" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="300" y1="662" x2="300" y2="684" stroke="#57606a" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- "not covered" exits from gates 3, 5, 6 -->
+  <line x1="540" y1="322" x2="604" y2="322" stroke="#bc4c00" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrO)"/>
+  <line x1="540" y1="478" x2="604" y2="478" stroke="#bc4c00" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrO)"/>
+  <line x1="540" y1="556" x2="604" y2="556" stroke="#bc4c00" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrO)"/>
+  <defs>
+    <marker id="arrO" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/>
+    </marker>
+  </defs>
+
+  <rect x="604" y="294" width="340" height="56" rx="8" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+  <text x="624" y="318" font-size="14" font-weight="600" fill="#1f2328">Not covered</text>
+  <text x="624" y="338" font-size="12" fill="#57606a">too little permitted evidence</text>
+
+  <rect x="604" y="450" width="340" height="56" rx="8" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+  <text x="624" y="474" font-size="14" font-weight="600" fill="#1f2328">Not covered</text>
+  <text x="624" y="494" font-size="12" fill="#57606a">output still invalid after one retry</text>
+
+  <rect x="604" y="528" width="340" height="56" rx="8" fill="#fff1e5" stroke="#bc4c00" stroke-width="1.5"/>
+  <text x="624" y="552" font-size="14" font-weight="600" fill="#1f2328">Not covered</text>
+  <text x="624" y="572" font-size="12" fill="#57606a">no claim has a verifiable quote</text>
+
+  <text x="624" y="402" font-size="12" fill="#57606a">A "not covered" reply never says</text>
+  <text x="624" y="418" font-size="12" fill="#57606a">whether hidden documents exist.</text>
+
+  <text x="72" y="772" font-size="12" fill="#57606a">Dashed orange paths are the three places a question can end in "not covered".</text>
+</svg>
