@@ -3,6 +3,8 @@
 
 let token = null; // kept in memory only, so a page refresh logs you out
 let workspaceId = null; // where uploads go; the server still checks it
+let openId = null;
+let poll = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -22,7 +24,8 @@ function show(title, meta, content) {
 }
 
 function logOut(message = "") {
-  token = workspaceId = null;
+  token = workspaceId = openId = null;
+  clearTimeout(poll);
   $("upload").reset();
   $("upload").hidden = true;
   $("upload-message").textContent = "";
@@ -35,10 +38,13 @@ function logOut(message = "") {
 }
 
 async function openDocument(id) {
+  openId = id;
   const { ok, status, body } = await api(`/documents/${encodeURIComponent(id)}`);
   if (status === 401) return logOut("Your session ended. Log in again.");
   if (!ok) return show(`${status}: not available`, "", "No such document, or you may not read it.");
-  const text = body.status === "ready" ? body.content : `This file is ${body.status}.`;
+  let text = body.content;
+  if (body.status === "failed") text = body.error ?? "Processing failed.";
+  else if (body.status !== "ready") text = `This file is ${body.status}.`;
   show(body.title, `${body.visibility} · ${body.status} · ID ${body.id}`, text);
 }
 
@@ -51,6 +57,7 @@ function documentRow(doc) {
     doc.status === "ready" ? doc.visibility : `${doc.visibility} · ${doc.status}`;
   badge.className = "badge";
   badge.dataset.visibility = doc.visibility;
+  if (doc.id === openId) button.classList.add("selected");
   button.append(name, badge);
   button.addEventListener("click", () => {
     document.querySelectorAll("li button").forEach((b) => b.classList.remove("selected"));
@@ -62,10 +69,23 @@ function documentRow(doc) {
   return item;
 }
 
+// While anything is still being processed, ask again every two seconds.
 async function loadDocuments() {
-  const { ok, body } = await api("/documents");
-  if (ok) $("documents").replaceChildren(...body.map(documentRow));
-  return ok;
+  clearTimeout(poll);
+  const session = token;
+  const { ok, status, body } = await api("/documents");
+  if (session !== token) return true; // logged out or switched user meanwhile
+  if (status === 401) logOut("Your session ended. Log in again.");
+  if (!ok) return false;
+  $("documents").replaceChildren(...body.map(documentRow));
+  const open = body.find((d) => d.id === openId);
+  if (open && $("meta").textContent && !$("meta").textContent.includes(open.status)) {
+    openDocument(openId);
+  }
+  if (body.some((d) => ["queued", "processing"].includes(d.status))) {
+    poll = setTimeout(loadDocuments, 2000);
+  }
+  return true;
 }
 
 $("upload").addEventListener("submit", async (event) => {

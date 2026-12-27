@@ -29,6 +29,8 @@ passwords and tokens.
 | 12 | A user adds a document as someone else, or to a workspace they may not write to | Core check, then a row-level security insert policy | `test_upload.py::test_database_refuses_an_insert_the_core_rule_should_have`, `test_upload.py::test_a_viewer_may_not_upload` |
 | 13 | A file name chooses where the file is stored | The storage key comes from a new id | `test_upload.py::test_the_file_name_cannot_choose_the_storage_path` |
 | 14 | A file is not what its name claims | Type and size checks on the content | `test_upload.py::test_bad_files_are_refused_and_nothing_is_stored` |
+| 15 | A user reads the chunks of a hidden document | Row-level security on chunks follows the document's | `test_ingest.py::test_bob_sees_no_chunks_of_alices_private_file` |
+| 16 | The worker, or the API, does more than its job | Separate database roles with narrow grants | `test_ingest.py::test_roles_cannot_do_more_than_their_job` |
 
 ## Gaps we know about
 
@@ -40,5 +42,7 @@ passwords and tokens.
 | No logout or token revocation | A stolen token works until it expires (15 minutes) | Accepted |
 | The size limit applies after the request has arrived | A huge request can fill temporary disk, even without logging in | Limit it at the proxy in M7 |
 | Stored files are not encrypted by the app | Anyone with the storage keys can read every upload | Keys stay in `.env`; storage listens on localhost only |
+| The worker can read every document | A flaw in PDF parsing that runs code would expose all of them | It has no user data or token secret; sandbox it further in M7 |
+| Anyone with the Redis password can add jobs | They can have documents processed again, but jobs are JSON and hold only ids | Listens on localhost only |
 | `/docs` is public | Anyone can see the API's shape | Revisit in M7 |
 | Response timing | Differences in timing are not measured | Not planned |

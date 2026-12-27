@@ -14,10 +14,13 @@ dependencies = [
     "structlog",
     "boto3",
     "python-multipart",
+    "pypdf",
+    "redis",
+    "rq",
 ]
 
 [dependency-groups]
-dev = ["pytest", "hypothesis", "httpx", "testcontainers[postgres]", "ruff"]
+dev = ["pytest", "hypothesis", "httpx", "testcontainers[postgres]", "fakeredis", "ruff"]
 
 [tool.uv]
 package = false

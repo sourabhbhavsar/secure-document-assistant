@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.core.auth import hash_password
+from app.core.chunking import chunk_markdown
+from app.core.ingest import replace_chunks
 from app.db.models import Document, Membership, User, Workspace
 
 DOCUMENTS = Path(__file__).parent / "documents"
@@ -42,17 +44,20 @@ def load(url: str, password: str) -> None:
             ("deploy-runbook.md", BOB, "workspace"),
             ("salary-bands-2026.md", ALICE, "private"),
         ]:
-            session.merge(
+            text = (DOCUMENTS / title).read_text(encoding="utf-8")
+            document = session.merge(
                 Document(
                     id=seed_id(title),
                     workspace_id=COMPANY,
                     owner_id=owner,
                     title=title,
-                    content=(DOCUMENTS / title).read_text(encoding="utf-8"),
+                    content=text,
                     visibility=visibility,
                     status="ready",
                 )
             )
+            session.flush()
+            replace_chunks(session, document, chunk_markdown(text))
 
 
 if __name__ == "__main__":

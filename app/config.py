@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     s3_access_key: SecretStr | None = None
     s3_secret_key: SecretStr | None = None
     max_upload_mb: int = 10
+    # Job queue. Holds the password, hence secret.
+    redis_url: SecretStr | None = None
 
     @field_validator("jwt_secret")
     @classmethod
