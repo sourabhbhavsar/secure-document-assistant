@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings, get_settings
 from app.core.auth import create_token, password_matches, user_id_from_token
 from app.db.engine import get_session
+from app.db.identity import act_as
 from app.db.models import Membership, User
 
 router = APIRouter()
@@ -70,6 +71,7 @@ def current_user(
     user = session.get(User, user_id) if user_id else None
     if user is None:
         raise _unauthorised("Not authenticated")
+    act_as(session, user.id)  # row-level security now applies to this user
     return user
 
 
