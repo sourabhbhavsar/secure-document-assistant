@@ -1,4 +1,27 @@
-# Placeholder. No services are defined yet; they arrive with the milestones
-# that need them (Postgres in M1, Redis and MinIO in M2, Langfuse in M4).
+# Local development services. Later milestones add Redis and MinIO (M2) and Langfuse (M4).
 name: secure-document-assistant
-services: {}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      # The owner role runs migrations. The API never connects with it.
+      POSTGRES_USER: owner
+      # Both passwords come from .env. Compose refuses to start if one is missing.
+      POSTGRES_PASSWORD: ${OWNER_DB_PASSWORD:?run 'make env' first}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run 'make env' first}
+      POSTGRES_DB: documents
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs only when the data volume is empty. To re-run: docker compose down -v
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U owner -d documents"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

@@ -1,0 +1,22 @@
+.PHONY: env up down run test lint
+
+env:   ## create .env with random database passwords
+	@test ! -e .env || { echo ".env already exists; delete it first to recreate"; exit 1; }
+	@sed -e "s/^OWNER_DB_PASSWORD=$$/OWNER_DB_PASSWORD=$$(openssl rand -hex 16)/" \
+	     -e "s/^APP_DB_PASSWORD=$$/APP_DB_PASSWORD=$$(openssl rand -hex 16)/" .env.example > .env
+	@echo "wrote .env"
+
+up:    ## start Postgres and wait until it is healthy
+	docker compose up -d --wait
+
+down:  ## stop services (add -v by hand to delete the data)
+	docker compose down
+
+run:   ## start the API on http://localhost:8000
+	uv run uvicorn app.api.main:app --reload
+
+test:
+	uv run pytest -v
+
+lint:
+	uv run ruff check . && uv run ruff format --check .
