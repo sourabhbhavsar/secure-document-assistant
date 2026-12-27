@@ -1,12 +1,12 @@
 """Database tests run against a real Postgres in a throwaway container, never a mock."""
 
 import os
+import secrets
 from pathlib import Path
 
-import psycopg
 import pytest
 
-INIT_SQL = Path(__file__).parent.parent / "db" / "init" / "01-app-role.sql"
+INIT_DIR = Path(__file__).parent.parent / "db" / "init"
 
 
 @pytest.fixture(scope="session")
@@ -14,13 +14,20 @@ def postgres():
     """Yields SQLAlchemy URLs for the owner role and the restricted app role."""
     from testcontainers.community.postgres import PostgresContainer
 
+    owner_password = secrets.token_hex(16)
+    app_password = secrets.token_hex(16)
     try:
-        container = PostgresContainer(
-            "pgvector/pgvector:pg17",
-            username="owner",
-            password="owner-dev-only",
-            dbname="documents",
-        ).start()
+        container = (
+            PostgresContainer(
+                "pgvector/pgvector:pg17",
+                username="owner",
+                password=owner_password,
+                dbname="documents",
+            )
+            .with_env("APP_DB_PASSWORD", app_password)
+            .with_volume_mapping(str(INIT_DIR), "/scripts", mode="ro")
+            .start()
+        )
     except Exception as error:
         # A skipped security test looks like a passing one, so CI must never skip.
         if os.environ.get("CI"):
@@ -28,15 +35,16 @@ def postgres():
         pytest.skip(f"Docker is not available: {error}")
 
     try:
+        # Run the same script that Docker Compose runs, so the tests check the real setup.
+        code, output = container.exec(["bash", "/scripts/01-app-role.sh"])
+        if code != 0:
+            raise RuntimeError(f"database setup failed: {output.decode()}")
         host = container.get_container_host_ip()
         port = container.get_exposed_port(5432)
         location = f"{host}:{port}/documents"
-        owner = f"owner:owner-dev-only@{location}"
-        with psycopg.connect(f"postgresql://{owner}", autocommit=True) as connection:
-            connection.execute(INIT_SQL.read_text())
         yield {
-            "owner": f"postgresql+psycopg://{owner}",
-            "app": f"postgresql+psycopg://app:change-me@{location}",
+            "owner": f"postgresql+psycopg://owner:{owner_password}@{location}",
+            "app": f"postgresql+psycopg://app:{app_password}@{location}",
         }
     finally:
         container.stop()

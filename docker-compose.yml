@@ -7,7 +7,9 @@ services:
     environment:
       # The owner role runs migrations. The API never connects with it.
       POSTGRES_USER: owner
-      POSTGRES_PASSWORD: owner-dev-only
+      # Both passwords come from .env. Compose refuses to start if one is missing.
+      POSTGRES_PASSWORD: ${OWNER_DB_PASSWORD:?run 'make env' first}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run 'make env' first}
       POSTGRES_DB: documents
     ports:
       - "127.0.0.1:5432:5432"

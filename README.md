@@ -64,7 +64,7 @@ Work through them in order, because each depends on the one before.
 You need Docker and [uv](https://docs.astral.sh/uv/).
 
 ```
-cp .env.example .env
+make env     # creates .env with random database passwords
 uv sync      # installs Python 3.12 and the dependencies
 make up      # starts Postgres with pgvector
 make test

@@ -35,13 +35,22 @@ async def request_context(request, call_next):
     structlog.contextvars.bind_contextvars(request_id=request_id)
 
     started = time.perf_counter()
-    response = await call_next(request)
-    structlog.get_logger().info(
-        "request",
-        method=request.method,
-        path=request.url.path,
-        status=response.status_code,
-        duration_ms=round((time.perf_counter() - started) * 1000, 1),
-    )
+    status, failure = 500, {}
+    try:
+        response = await call_next(request)
+        status = response.status_code
+    except Exception as error:
+        # Record the type only: an exception message can quote private text.
+        failure = {"error": type(error).__name__}
+        raise
+    finally:
+        structlog.get_logger().info(
+            "request",
+            method=request.method,
+            path=request.url.path,
+            status=status,
+            duration_ms=round((time.perf_counter() - started) * 1000, 1),
+            **failure,
+        )
     response.headers["x-request-id"] = request_id
     return response
