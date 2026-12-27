@@ -50,6 +50,7 @@ def load(url: str, password: str) -> None:
                     title=title,
                     content=(DOCUMENTS / title).read_text(encoding="utf-8"),
                     visibility=visibility,
+                    status="ready",
                 )
             )
 

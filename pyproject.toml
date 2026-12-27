@@ -12,6 +12,8 @@ dependencies = [
     "pyjwt",
     "psycopg[binary]",
     "structlog",
+    "boto3",
+    "python-multipart",
 ]
 
 [dependency-groups]

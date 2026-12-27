@@ -38,6 +38,14 @@
     <section class="card">
       <h2>Your documents</h2>
       <ul id="documents"></ul>
+      <form id="upload" hidden>
+        <label>Upload .md or .pdf (up to 10 MB)
+          <input id="file" type="file" accept=".md,.pdf" required>
+        </label>
+        <label class="check"><input id="share" type="checkbox"> Share with the workspace</label>
+        <button>Upload</button>
+        <p id="upload-message" class="hint" role="status"></p>
+      </form>
       <form id="by-id">
         <label>Open by ID
           <input id="document-id" placeholder="Paste a document ID" required>

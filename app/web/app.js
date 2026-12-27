@@ -2,11 +2,13 @@
 // Server text is only ever set with textContent, so a document cannot run scripts here.
 
 let token = null; // kept in memory only, so a page refresh logs you out
+let workspaceId = null; // where uploads go; the server still checks it
 
 const $ = (id) => document.getElementById(id);
 
 async function api(path, options = {}) {
-  const headers = { "content-type": "application/json" };
+  // For a file upload the browser sets the content type itself.
+  const headers = typeof options.body === "string" ? { "content-type": "application/json" } : {};
   if (token) headers.authorization = `Bearer ${token}`;
   const response = await fetch(path, { ...options, headers });
   const body = await response.json().catch(() => ({}));
@@ -20,7 +22,10 @@ function show(title, meta, content) {
 }
 
 function logOut(message = "") {
-  token = null;
+  token = workspaceId = null;
+  $("upload").reset();
+  $("upload").hidden = true;
+  $("upload-message").textContent = "";
   $("documents").replaceChildren();
   $("document-id").value = "";
   show("No document selected", "", "");
@@ -33,7 +38,8 @@ async function openDocument(id) {
   const { ok, status, body } = await api(`/documents/${encodeURIComponent(id)}`);
   if (status === 401) return logOut("Your session ended. Log in again.");
   if (!ok) return show(`${status}: not available`, "", "No such document, or you may not read it.");
-  show(body.title, `${body.visibility} · ID ${body.id}`, body.content);
+  const text = body.status === "ready" ? body.content : `This file is ${body.status}.`;
+  show(body.title, `${body.visibility} · ${body.status} · ID ${body.id}`, text);
 }
 
 function documentRow(doc) {
@@ -41,7 +47,8 @@ function documentRow(doc) {
   const name = document.createElement("span");
   const badge = document.createElement("span");
   name.textContent = doc.title;
-  badge.textContent = doc.visibility;
+  badge.textContent =
+    doc.status === "ready" ? doc.visibility : `${doc.visibility} · ${doc.status}`;
   badge.className = "badge";
   badge.dataset.visibility = doc.visibility;
   button.append(name, badge);
@@ -55,23 +62,53 @@ function documentRow(doc) {
   return item;
 }
 
+async function loadDocuments() {
+  const { ok, body } = await api("/documents");
+  if (ok) $("documents").replaceChildren(...body.map(documentRow));
+  return ok;
+}
+
+$("upload").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData();
+  form.append("file", $("file").files[0]);
+  form.append("workspace_id", workspaceId);
+  form.append("visibility", $("share").checked ? "workspace" : "private");
+  $("upload-message").textContent = "Uploading…";
+  const { ok, status, body } = await api("/documents", { method: "POST", body: form });
+  if (status === 401) return logOut("Your session ended. Log in again.");
+  if (!ok) {
+    const reason = typeof body.detail === "string" ? body.detail : "Upload failed";
+    $("upload-message").textContent = reason;
+    return;
+  }
+  $("upload").reset();
+  $("upload-message").textContent = `${body.title} is ${body.status}.`;
+  await loadDocuments();
+});
+
 $("login").addEventListener("submit", async (event) => {
   event.preventDefault();
   $("login-error").textContent = "";
   const credentials = { email: $("email").value, password: $("password").value };
   const login = await api("/login", { method: "POST", body: JSON.stringify(credentials) });
   if (!login.ok) {
-    $("login-error").textContent = "Invalid email or password";
+    $("login-error").textContent =
+      login.status === 401
+        ? "Invalid email or password"
+        : `Server error ${login.status}. Check the terminal running the app.`;
     return;
   }
   token = login.body.access_token;
   $("password").value = "";
 
-  const [me, documents] = await Promise.all([api("/me"), api("/documents")]);
-  if (!me.ok || !documents.ok) return logOut("Could not load your documents.");
+  const [me, loaded] = await Promise.all([api("/me"), loadDocuments()]);
+  if (!me.ok || !loaded) return logOut("Could not load your documents.");
+  const writable = me.body.memberships.find((m) => ["owner", "editor"].includes(m.role));
+  workspaceId = writable?.workspace_id ?? null;
+  $("upload").hidden = !writable;
   $("user-name").textContent = me.body.name;
   $("user-role").textContent = me.body.memberships.map((m) => m.role).join(", ");
-  $("documents").replaceChildren(...documents.body.map(documentRow));
   $("login-view").hidden = true;
   $("app-view").hidden = $("who").hidden = false;
 });

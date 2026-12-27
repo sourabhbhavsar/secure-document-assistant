@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.api.main import app
 from app.config import Settings, get_settings
+from app.core.storage import get_storage
 from app.db.engine import get_session
 from seed.load import load
 
@@ -77,8 +78,27 @@ def migrated(postgres):
     return postgres
 
 
+class MemoryStorage:
+    def __init__(self):
+        self.files = {}
+
+    def put(self, key, data):
+        self.files[key] = data
+
+    def get(self, key):
+        return self.files[key]
+
+    def delete(self, key):
+        self.files.pop(key, None)
+
+
 @pytest.fixture
-def client(migrated):
+def storage():
+    return MemoryStorage()
+
+
+@pytest.fixture
+def client(migrated, storage):
     """The real API, connected as the restricted app role, with the seed data loaded."""
     load(migrated["owner"], PASSWORD)
     engine = create_engine(migrated["app"])
@@ -90,6 +110,7 @@ def client(migrated):
     settings = Settings(_env_file=None, database_url=migrated["app"], jwt_secret=SECRET)
     app.dependency_overrides[get_session] = session
     app.dependency_overrides[get_settings] = lambda: settings
+    app.dependency_overrides[get_storage] = lambda: storage
     yield TestClient(app)
     app.dependency_overrides.clear()
 
