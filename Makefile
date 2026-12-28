@@ -1,4 +1,4 @@
-.PHONY: env up down migrate seed run reindex logs test lint
+.PHONY: env up down migrate seed run reindex eval logs test lint
 
 env:   ## create .env with random passwords and secrets
 	@test ! -e .env || { echo ".env already exists; delete it first to recreate"; exit 1; }
@@ -34,6 +34,9 @@ reindex: ## split and embed every document again
 
 logs:   ## follow the worker's log
 	docker compose logs -f worker sweeper
+
+eval:   ## score search against evals/golden.json (needs Ollama)
+	uv run python -m evals.run
 
 test:
 	uv run pytest -v

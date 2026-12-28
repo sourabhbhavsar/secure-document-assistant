@@ -1,0 +1,235 @@
+{
+  "model": "nomic-embed-text",
+  "questions": 28,
+  "leaks": [],
+  "overall": {
+    "recall@1": 0.9545454545454546,
+    "recall@3": 1,
+    "recall@5": 1,
+    "mrr": 0.9772727272727273
+  },
+  "by_type": {
+    "confusable": {
+      "recall@1": 0.8,
+      "recall@3": 1,
+      "recall@5": 1,
+      "mrr": 0.9
+    },
+    "direct": {
+      "recall@1": 1,
+      "recall@3": 1,
+      "recall@5": 1,
+      "mrr": 1.0
+    },
+    "paraphrase": {
+      "recall@1": 1,
+      "recall@3": 1,
+      "recall@5": 1,
+      "mrr": 1.0
+    },
+    "private": {
+      "recall@1": 1,
+      "recall@3": 1,
+      "recall@5": 1,
+      "mrr": 1.0
+    }
+  },
+  "results": [
+    {
+      "id": "q01",
+      "type": "direct",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.899
+    },
+    {
+      "id": "q02",
+      "type": "direct",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.677
+    },
+    {
+      "id": "q03",
+      "type": "direct",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.805
+    },
+    {
+      "id": "q04",
+      "type": "direct",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.678
+    },
+    {
+      "id": "q05",
+      "type": "direct",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.819
+    },
+    {
+      "id": "q06",
+      "type": "direct",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.827
+    },
+    {
+      "id": "q07",
+      "type": "direct",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.818
+    },
+    {
+      "id": "q08",
+      "type": "direct",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.744
+    },
+    {
+      "id": "q09",
+      "type": "paraphrase",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.617
+    },
+    {
+      "id": "q10",
+      "type": "paraphrase",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.708
+    },
+    {
+      "id": "q11",
+      "type": "paraphrase",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.641
+    },
+    {
+      "id": "q12",
+      "type": "paraphrase",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.645
+    },
+    {
+      "id": "q13",
+      "type": "paraphrase",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.578
+    },
+    {
+      "id": "q14",
+      "type": "paraphrase",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.635
+    },
+    {
+      "id": "q15",
+      "type": "paraphrase",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.576
+    },
+    {
+      "id": "q16",
+      "type": "confusable",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.761
+    },
+    {
+      "id": "q17",
+      "type": "confusable",
+      "answerable": true,
+      "rank": 2,
+      "top_similarity": 0.655
+    },
+    {
+      "id": "q18",
+      "type": "confusable",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.717
+    },
+    {
+      "id": "q19",
+      "type": "confusable",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.79
+    },
+    {
+      "id": "q20",
+      "type": "confusable",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.713
+    },
+    {
+      "id": "q21",
+      "type": "private",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.836
+    },
+    {
+      "id": "q22",
+      "type": "private",
+      "answerable": true,
+      "rank": 1,
+      "top_similarity": 0.749
+    },
+    {
+      "id": "q23",
+      "type": "no_access",
+      "answerable": false,
+      "rank": null,
+      "top_similarity": 0.533
+    },
+    {
+      "id": "q24",
+      "type": "no_access",
+      "answerable": false,
+      "rank": null,
+      "top_similarity": 0.622
+    },
+    {
+      "id": "q25",
+      "type": "no_access",
+      "answerable": false,
+      "rank": null,
+      "top_similarity": 0.599
+    },
+    {
+      "id": "q26",
+      "type": "not_covered",
+      "answerable": false,
+      "rank": null,
+      "top_similarity": 0.548
+    },
+    {
+      "id": "q27",
+      "type": "not_covered",
+      "answerable": false,
+      "rank": null,
+      "top_similarity": 0.497
+    },
+    {
+      "id": "q28",
+      "type": "not_covered",
+      "answerable": false,
+      "rank": null,
+      "top_similarity": 0.573
+    }
+  ]
+}

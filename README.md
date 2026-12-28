@@ -92,6 +92,12 @@ curl -s localhost:8000/documents -H 'authorization: Bearer <access_token>'
 
 The [threat model](docs/threat-model.md) lists each way data could leak, what stops it and which test proves it, along with the gaps still open. The reasons for the design are in [ADR 0001](docs/adr/0001-access-model.md).
 
+## Measuring search
+
+`make eval` loads the documents in `evals/corpus/` into a temporary workspace, asks the
+questions in `evals/golden.json` through the real search, and reports recall@1, 3 and 5, MRR
+and any leak. A single leak fails the run. It then removes what it loaded.
+
 ## Free path and hosted path
 
 You can finish the core project without paying for anything. Put each model behind one small interface, so switching paths is a configuration change.
