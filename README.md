@@ -2,7 +2,7 @@
 
 A multi-user document assistant, built as a follow-along tutorial for backend engineers moving into applied AI.
 
-> **Status: M1 is complete, M2 is in progress.** Users can log in and read the documents they are allowed to see, row-level security enforces the same rule a second time, and leakage tests check both against random users and documents. Uploads are processed in the background into chunks with embeddings. There is no answering yet, so there are no results to report.
+> **Status: M1 and most of M2 are complete; M3 is in progress.** Users can log in and read the documents they are allowed to see, row-level security enforces the same rule a second time, and leakage tests check both against random users and documents. Uploads are processed in the background into chunks with embeddings. You can search your own documents; there is no answering yet, so there are no results to report.
 
 ## What it will be
 
@@ -50,8 +50,8 @@ These rules are fixed. Breaking one needs an ADR that says why.
 | # | Milestone | What it adds | Status |
 |---|---|---|---|
 | M1 | Foundation | Login, workspaces, permissions, row-level security, leakage tests | Done |
-| M2 | Async ingestion | Background ingestion, deletion, scanned pages, tables, images, PII checks | In progress |
-| M3 | Permission-aware answering | Filtered retrieval, grounded answers, quote checks, abstention, guardrails | Not started |
+| M2 | Async ingestion | Background ingestion, deletion, injection flags | Done, except scanned pages, tables, images and PII checks |
+| M3 | Permission-aware answering | Filtered retrieval, grounded answers, quote checks, abstention, guardrails | In progress |
 | M4 | Audit and evals | Audit log, tracing, feedback, LLM-as-judge with rubrics, eval gates in CI | Not started |
 | M5 | Agent path | Agent path, model routing, remote MCP | Not started |
 | M6 | Approved write | One write action with human approval | Not started |

@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Response
 
-from app.api import auth, documents, web
+from app.api import auth, documents, search, web
 from app.config import get_settings
 from app.db.engine import database_is_up, get_engine
 from app.logs import configure_logging, request_context
@@ -20,6 +20,7 @@ app = FastAPI(title="Secure Document Assistant", lifespan=lifespan)
 app.middleware("http")(request_context)
 app.include_router(auth.router)
 app.include_router(documents.router)
+app.include_router(search.router)
 app.include_router(web.router)
 app.mount("/static", web.static_files, name="static")
 

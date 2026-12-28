@@ -17,6 +17,32 @@ async function api(path, options = {}) {
   return { ok: response.ok, status: response.status, body };
 }
 
+function clearResults(message = "") {
+  $("results").replaceChildren();
+  $("search-message").textContent = message;
+}
+
+function passageRow(passage) {
+  const button = document.createElement("button");
+  const heading = document.createElement("span");
+  const text = document.createElement("span");
+  let pages = "";
+  if (passage.page) {
+    pages =
+      passage.page_end > passage.page
+        ? `, pages ${passage.page}-${passage.page_end}`
+        : `, page ${passage.page}`;
+  }
+  heading.textContent = `${passage.title}${pages} · similarity ${passage.similarity.toFixed(2)}`;
+  text.textContent = passage.text;
+  text.className = "passage";
+  button.append(heading, text);
+  button.addEventListener("click", () => openDocument(passage.document_id));
+  const item = document.createElement("li");
+  item.append(button);
+  return item;
+}
+
 function show(title, meta, content) {
   $("title").textContent = title;
   $("meta").textContent = meta;
@@ -32,6 +58,8 @@ function logOut(message = "") {
   $("upload").hidden = true;
   $("upload-message").textContent = "";
   $("documents").replaceChildren();
+  $("search").reset();
+  clearResults();
   $("document-id").value = "";
   show("No document selected", "", "");
   $("login-error").textContent = message;
@@ -150,8 +178,27 @@ $("delete").addEventListener("click", async () => {
   if (status === 401) return logOut("Your session ended. Log in again.");
   if (!ok) return show(`${status}: not deleted`, "", "The document was not deleted.");
   openId = null;
+  clearResults(); // they may quote the deleted file
   show("Document deleted", "", "");
   await loadDocuments();
+});
+
+$("search").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  clearResults("Searching…");
+  const session = token;
+  const question = $("question").value;
+  const { ok, status, body } = await api("/search", {
+    method: "POST",
+    body: JSON.stringify({ question }),
+  });
+  if (session !== token) return; // logged out or switched user meanwhile
+  if (status === 401) return logOut("Your session ended. Log in again.");
+  if (!ok) {
+    return clearResults(typeof body.detail === "string" ? body.detail : "Search failed");
+  }
+  clearResults(body.length ? "Closest passages first." : "No passages to search yet.");
+  $("results").replaceChildren(...body.map(passageRow));
 });
 
 $("by-id").addEventListener("submit", (event) => {
