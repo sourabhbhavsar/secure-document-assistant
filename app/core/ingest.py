@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.core.chunking import chunk_markdown
 from app.core.embeddings import Embedder, embed
 from app.core.extract import Unreadable, extract
+from app.core.injection import find_instructions
 from app.core.storage import Storage
 from app.db.models import Chunk, Document
 
@@ -39,6 +40,7 @@ def replace_chunks(
             content_hash=hashlib.sha256(piece.text.encode()).hexdigest(),
             embedding=vectors[position] if vectors else None,
             embedding_model=model,
+            flags=find_instructions(piece.text),
         )
         for position, piece in enumerate(pieces)
     )

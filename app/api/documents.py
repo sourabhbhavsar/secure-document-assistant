@@ -34,6 +34,7 @@ class UploadOut(DocumentSummary):
 class DocumentOut(DocumentSummary):
     content: str
     can_delete: bool = False  # so the page knows whether to offer it
+    warnings: list[str] = []  # instruction-like text, shown to the owner
 
 
 @router.get("")
@@ -82,6 +83,7 @@ def get_document(document_id: uuid.UUID, user: CurrentUser, session: Db) -> Docu
         raise HTTPException(404, "Document not found")
     out = DocumentOut.model_validate(document)
     out.can_delete = access.can_delete(session, user.id, document)
+    out.warnings = access.warnings_for(session, user.id, document)
     return out
 
 

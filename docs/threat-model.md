@@ -34,6 +34,7 @@ passwords and tokens.
 | 17 | A user deletes a document they may only read, or cannot see | Core rule, then a row-level security delete policy | `test_delete.py::test_who_may_delete_in_code_and_in_the_database`, `test_delete.py::test_deleting_a_hidden_document_looks_like_deleting_a_missing_one` |
 | 18 | A deleted document lives on in chunks, vectors or file storage | Chunks cascade with the row; the file is removed, with retries | `test_delete.py::test_delete_leaves_nothing_behind`, `test_delete.py::test_deleting_while_the_worker_is_embedding_leaves_nothing` |
 | 19 | Duplicate detection reveals that another user has a file | Only your own uploads are compared | `test_retries.py::test_another_users_copy_is_not_revealed` |
+| 20 | A document carries instructions meant for the model | Flagged for the owner. Containment at answer time comes in M3 | `test_injection.py::test_instruction_like_text_is_flagged` |
 
 ## Gaps we know about
 
@@ -50,5 +51,7 @@ passwords and tokens.
 | Document text is sent to the embedding server | With a hosted provider, private text leaves your machine | The default is Ollama, locally; use only synthetic documents with a hosted one |
 | A deleted file can be left behind | If storage and the queue are both down, only a log line records it | Accepted; a sweep could find orphans |
 | Database backups keep deleted text | Erasure is not complete until backups expire | Set a backup retention in M7 |
+| The injection check is a short list of English patterns | Rephrased or hidden instructions pass unflagged | It is only a warning; M3 must not rely on it |
+| Uploads are not scanned for personal data | Private details are stored and indexed as they are | Access rules protect them; add a detector if needed |
 | `/docs` is public | Anyone can see the API's shape | Revisit in M7 |
 | Response timing | Differences in timing are not measured | Not planned |

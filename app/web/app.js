@@ -22,6 +22,7 @@ function show(title, meta, content) {
   $("meta").textContent = meta;
   $("content").textContent = content;
   $("delete").hidden = true; // shown again only for a document you may delete
+  $("warning").hidden = true;
 }
 
 function logOut(message = "") {
@@ -48,6 +49,11 @@ async function openDocument(id) {
   else if (body.status !== "ready") text = `This file is ${body.status}.`;
   show(body.title, `${body.visibility} · ${body.status} · ID ${body.id}`, text);
   $("delete").hidden = !body.can_delete;
+  if (body.warnings.length) {
+    $("warning").textContent =
+      `Check this file: it contains text that ${body.warnings.join(", and that ")}.`;
+    $("warning").hidden = false;
+  }
 }
 
 function documentRow(doc) {
