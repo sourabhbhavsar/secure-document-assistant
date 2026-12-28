@@ -15,7 +15,7 @@ def main() -> None:
     with Session(create_engine(settings.worker_database_url)) as session:
         ids = session.scalars(select(Document.id)).all()
         # Old chunks stay until the new ones replace them.
-        session.execute(update(Document).values(status="queued"))
+        session.execute(update(Document).values(status="queued", attempts=0))
         session.commit()
     for document_id in ids:
         queue.enqueue(document_id)

@@ -15,6 +15,9 @@ from app.core.extract import Unreadable, extract
 from app.core.storage import Storage
 from app.db.models import Chunk, Document
 
+# Above what normal retries use, so it only stops a file that keeps killing the worker.
+MAX_ATTEMPTS = 5
+
 
 def _locked(session: Session, document_id: uuid.UUID) -> Document | None:
     query = select(Document).where(Document.id == document_id).with_for_update()
@@ -47,7 +50,11 @@ def ingest_document(
     document = _locked(session, document_id)
     if document is None or document.status == "ready":
         return
+    if document.attempts >= MAX_ATTEMPTS:
+        mark_failed(session, document_id, "Processing failed repeatedly")
+        return
     document.status, document.error = "processing", None
+    document.attempts += 1
     session.commit()  # so the user can see it
 
     try:
@@ -66,7 +73,7 @@ def ingest_document(
         return
     replace_chunks(session, document, pieces, vectors, embedder.model)
     document.content = content
-    document.status, document.error = "ready", None
+    document.status, document.error, document.attempts = "ready", None, 0
     session.commit()
 
 

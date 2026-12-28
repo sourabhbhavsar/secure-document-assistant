@@ -108,11 +108,18 @@ def storage():
 class MemoryQueue:
     def __init__(self):
         self.jobs, self.file_deletes, self.broken = [], [], False
+        self.active = set()
 
     def enqueue(self, document_id):
         if self.broken:
             raise ConnectionError("queue is down")
         self.jobs.append(document_id)
+
+    def is_active(self, document_id):
+        return document_id in self.active
+
+    def release_abandoned(self):
+        pass
 
     def enqueue_file_delete(self, key):
         self.file_deletes.append(key)

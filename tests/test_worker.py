@@ -30,3 +30,14 @@ def test_a_queued_id_reaches_the_ingest_code(seen):
     worker = SimpleWorker([QUEUE_NAME], connection=connection, serializer=JSONSerializer)
     worker.work(burst=True)
     assert seen == [document_id]
+
+
+def test_the_queue_knows_which_documents_have_a_live_job(seen):
+    connection, document_id = FakeRedis(), uuid.uuid4()
+    queue = RedisQueue(connection)
+    assert not queue.is_active(document_id)
+    queue.enqueue(document_id)
+    assert queue.is_active(document_id)
+    SimpleWorker([QUEUE_NAME], connection=connection, serializer=JSONSerializer).work(burst=True)
+    assert not queue.is_active(document_id)
+    queue.release_abandoned()  # nothing to release, and no error
