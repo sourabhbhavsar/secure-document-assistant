@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.api.auth import Config, Db, current_user
 from app.core import access
+from app.core.deletion import NotAllowed, NotFound, delete_document
 from app.core.queue import JobQueue, get_queue
 from app.core.storage import Storage, get_storage
 from app.core.uploads import UploadRejected, upload_document
@@ -28,6 +29,7 @@ class DocumentSummary(BaseModel):
 
 class DocumentOut(DocumentSummary):
     content: str
+    can_delete: bool = False  # so the page knows whether to offer it
 
 
 @router.get("")
@@ -70,4 +72,22 @@ def get_document(document_id: uuid.UUID, user: CurrentUser, session: Db) -> Docu
     if document is None:
         # Not 403: that would confirm that a hidden document exists.
         raise HTTPException(404, "Document not found")
-    return DocumentOut.model_validate(document)
+    out = DocumentOut.model_validate(document)
+    out.can_delete = access.can_delete(session, user.id, document)
+    return out
+
+
+@router.delete("/{document_id}", status_code=204)
+def delete(
+    document_id: uuid.UUID,
+    user: CurrentUser,
+    session: Db,
+    storage: Annotated[Storage, Depends(get_storage)],
+    queue: Annotated[JobQueue, Depends(get_queue)],
+) -> None:
+    try:
+        delete_document(session, storage, queue, user.id, document_id)
+    except NotFound:
+        raise HTTPException(404, "Document not found") from None
+    except NotAllowed:
+        raise HTTPException(403, "You may not delete this document") from None

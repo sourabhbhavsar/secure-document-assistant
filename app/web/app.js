@@ -21,6 +21,7 @@ function show(title, meta, content) {
   $("title").textContent = title;
   $("meta").textContent = meta;
   $("content").textContent = content;
+  $("delete").hidden = true; // shown again only for a document you may delete
 }
 
 function logOut(message = "") {
@@ -46,6 +47,7 @@ async function openDocument(id) {
   if (body.status === "failed") text = body.error ?? "Processing failed.";
   else if (body.status !== "ready") text = `This file is ${body.status}.`;
   show(body.title, `${body.visibility} · ${body.status} · ID ${body.id}`, text);
+  $("delete").hidden = !body.can_delete;
 }
 
 function documentRow(doc) {
@@ -131,6 +133,17 @@ $("login").addEventListener("submit", async (event) => {
   $("user-role").textContent = me.body.memberships.map((m) => m.role).join(", ");
   $("login-view").hidden = true;
   $("app-view").hidden = $("who").hidden = false;
+});
+
+$("delete").addEventListener("click", async () => {
+  const id = openId;
+  if (!window.confirm(`Delete "${$("title").textContent}"? This cannot be undone.`)) return;
+  const { ok, status } = await api(`/documents/${encodeURIComponent(id)}`, { method: "DELETE" });
+  if (status === 401) return logOut("Your session ended. Log in again.");
+  if (!ok) return show(`${status}: not deleted`, "", "The document was not deleted.");
+  openId = null;
+  show("Document deleted", "", "");
+  await loadDocuments();
 });
 
 $("by-id").addEventListener("submit", (event) => {

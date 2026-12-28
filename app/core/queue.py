@@ -1,4 +1,4 @@
-"""Hand work to the background worker. A job carries only a document id, never content."""
+"""Hand work to the background worker. A job carries only an id or a file key, never content."""
 
 import uuid
 from typing import Annotated, Protocol
@@ -16,6 +16,8 @@ QUEUE_NAME = "ingest"
 class JobQueue(Protocol):
     def enqueue(self, document_id: uuid.UUID) -> None: ...
 
+    def enqueue_file_delete(self, key: str) -> None: ...
+
 
 class RedisQueue:
     def __init__(self, connection: Redis):
@@ -28,6 +30,13 @@ class RedisQueue:
             str(document_id),
             retry=Retry(max=3, interval=[10, 30, 60]),
             job_timeout=900,  # a long PDF takes a while to embed locally
+        )
+
+    def enqueue_file_delete(self, key: str) -> None:
+        self.queue.enqueue(
+            "app.worker.jobs.delete_file",
+            key,
+            retry=Retry(max=5, interval=[10, 60, 300, 900, 3600]),
         )
 
 

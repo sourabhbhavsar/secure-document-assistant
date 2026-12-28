@@ -31,6 +31,8 @@ passwords and tokens.
 | 14 | A file is not what its name claims | Type and size checks on the content | `test_upload.py::test_bad_files_are_refused_and_nothing_is_stored` |
 | 15 | A user reads the chunks of a hidden document | Row-level security on chunks follows the document's | `test_ingest.py::test_bob_sees_no_chunks_of_alices_private_file` |
 | 16 | The worker, or the API, does more than its job | Separate database roles with narrow grants | `test_ingest.py::test_roles_cannot_do_more_than_their_job` |
+| 17 | A user deletes a document they may only read, or cannot see | Core rule, then a row-level security delete policy | `test_delete.py::test_who_may_delete_in_code_and_in_the_database`, `test_delete.py::test_deleting_a_hidden_document_looks_like_deleting_a_missing_one` |
+| 18 | A deleted document lives on in chunks, vectors or file storage | Chunks cascade with the row; the file is removed, with retries | `test_delete.py::test_delete_leaves_nothing_behind`, `test_delete.py::test_deleting_while_the_worker_is_embedding_leaves_nothing` |
 
 ## Gaps we know about
 
@@ -45,5 +47,7 @@ passwords and tokens.
 | The worker can read every document | A flaw in PDF parsing that runs code would expose all of them | It has no user data or token secret; sandbox it further in M7 |
 | Anyone with the Redis password can add jobs | They can have documents processed again, but jobs are JSON and hold only ids | Listens on localhost only |
 | Document text is sent to the embedding server | With a hosted provider, private text leaves your machine | The default is Ollama, locally; use only synthetic documents with a hosted one |
+| A deleted file can be left behind | If storage and the queue are both down, only a log line records it | Accepted; a sweep could find orphans |
+| Database backups keep deleted text | Erasure is not complete until backups expire | Set a backup retention in M7 |
 | `/docs` is public | Anyone can see the API's shape | Revisit in M7 |
 | Response timing | Differences in timing are not measured | Not planned |

@@ -32,3 +32,9 @@ def ingest(document_id: str) -> None:
             if job is None or not job.retries_left:
                 mark_failed(session, uuid.UUID(document_id), "Processing failed. Try again later")
             raise RuntimeError(f"ingest failed: {type(error).__name__}") from None
+
+
+def delete_file(key: str) -> None:
+    """Finish a deletion when the file store was unreachable at the time."""
+    get_storage(get_worker_settings()).delete(key)
+    structlog.get_logger().info("file_deleted", key=key)

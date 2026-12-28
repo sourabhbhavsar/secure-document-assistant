@@ -60,6 +60,8 @@ pre { margin: 12px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-siz
 .check { display: flex; gap: 8px; align-items: center; }
 .check input { width: auto; margin: 0; }
 
+button.danger { margin-top: 16px; background: transparent; color: var(--danger); border-color: var(--danger); }
+
 /* Colour */
 header { background: linear-gradient(100deg, #4338ca, #7c3aed); color: #fff; border: 0; }
 header .badge { color: #fff; border-color: rgb(255 255 255 / 50%); }

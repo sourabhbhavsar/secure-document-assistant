@@ -1,4 +1,4 @@
-"""Who may read or add a document. This is the only place in the application that decides it.
+"""Who may read, add or delete a document. Only this file in the application decides it.
 
 A user may read a document when both are true:
   1. they are a member of the document's workspace, and
@@ -34,6 +34,16 @@ def can_upload(session: Session, user_id: uuid.UUID, workspace_id: uuid.UUID) ->
     """Owners and editors may add documents. Viewers and outsiders may not."""
     membership = session.get(Membership, (workspace_id, user_id))
     return membership is not None and membership.role in ("owner", "editor")
+
+
+def can_delete(session: Session, user_id: uuid.UUID, document: Document) -> bool:
+    """Your own documents, and shared ones if you own the workspace."""
+    membership = session.get(Membership, (document.workspace_id, user_id))
+    if membership is None:
+        return False
+    if document.owner_id == user_id:
+        return True
+    return membership.role == "owner" and document.visibility == "workspace"
 
 
 def list_documents(session: Session, user_id: uuid.UUID) -> Sequence[Document]:
