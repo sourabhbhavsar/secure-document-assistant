@@ -86,6 +86,7 @@ def migrated(postgres):
 class MemoryStorage:
     def __init__(self):
         self.files = {}
+        self.fail_deletes = False
 
     def put(self, key, data):
         self.files[key] = data
@@ -94,6 +95,8 @@ class MemoryStorage:
         return self.files[key]
 
     def delete(self, key):
+        if self.fail_deletes:
+            raise ConnectionError("storage is down")
         self.files.pop(key, None)
 
 
@@ -104,12 +107,15 @@ def storage():
 
 class MemoryQueue:
     def __init__(self):
-        self.jobs, self.broken = [], False
+        self.jobs, self.file_deletes, self.broken = [], [], False
 
     def enqueue(self, document_id):
         if self.broken:
             raise ConnectionError("queue is down")
         self.jobs.append(document_id)
+
+    def enqueue_file_delete(self, key):
+        self.file_deletes.append(key)
 
 
 @pytest.fixture

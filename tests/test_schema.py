@@ -83,7 +83,7 @@ def test_document_owner_must_be_a_member_of_the_workspace(session):
     "statement",
     [
         "CREATE TABLE sneaky (id int)",
-        "DELETE FROM documents",
+        "DELETE FROM users",
         "UPDATE memberships SET role = 'owner'",
         "INSERT INTO workspaces (name) VALUES ('x')",
     ],
