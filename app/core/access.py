@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from sqlalchemy import ColumnElement, and_, exists, or_, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Document, Membership
+from app.db.models import Chunk, Document, Membership
 
 
 def readable_by(user_id: uuid.UUID) -> ColumnElement[bool]:
@@ -55,3 +55,11 @@ def get_document(session: Session, user_id: uuid.UUID, document_id: uuid.UUID) -
     """None both when the document does not exist and when the user may not read it."""
     query = select(Document).where(Document.id == document_id, readable_by(user_id))
     return session.scalars(query).one_or_none()
+
+
+def warnings_for(session: Session, user_id: uuid.UUID, document: Document) -> list[str]:
+    """What was flagged in a document. Only its owner is told."""
+    if document.owner_id != user_id:
+        return []
+    flags = session.scalars(select(Chunk.flags).where(Chunk.document_id == document.id))
+    return sorted({flag for chunk in flags for flag in chunk})

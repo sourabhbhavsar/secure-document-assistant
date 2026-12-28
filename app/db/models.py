@@ -13,6 +13,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 ROLES = ("owner", "editor", "viewer")
@@ -117,4 +118,6 @@ class Chunk(_Row, Base):
     text: Mapped[str] = mapped_column(Text)
     content_hash: Mapped[str] = mapped_column(Text)
     embedding = mapped_column(Vector(768))
+    # Names of injection patterns found. A warning only; it never affects who may read.
+    flags: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
     embedding_model: Mapped[str | None] = mapped_column(Text)
