@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, Form, HTTPException, Response, UploadFile
 from pydantic import BaseModel, ConfigDict
 
 from app.api.auth import Config, Db, current_user
@@ -27,6 +27,10 @@ class DocumentSummary(BaseModel):
     error: str | None
 
 
+class UploadOut(DocumentSummary):
+    duplicate: bool = False  # you had already uploaded this file
+
+
 class DocumentOut(DocumentSummary):
     content: str
     can_delete: bool = False  # so the page knows whether to offer it
@@ -44,13 +48,14 @@ def upload(
     user: CurrentUser,
     session: Db,
     settings: Config,
+    response: Response,
     storage: Annotated[Storage, Depends(get_storage)],
     queue: Annotated[JobQueue, Depends(get_queue)],
     visibility: Annotated[Literal["workspace", "private"], Form()] = "private",
-) -> DocumentSummary:
+) -> UploadOut:
     max_bytes = settings.max_upload_mb * 1024 * 1024
     try:
-        document = upload_document(
+        document, duplicate = upload_document(
             session,
             storage,
             queue,
@@ -63,7 +68,10 @@ def upload(
         )
     except UploadRejected as rejected:
         raise HTTPException(rejected.status, rejected.reason) from None
-    return DocumentSummary.model_validate(document)
+    out = UploadOut.model_validate(document)
+    if duplicate:
+        out.duplicate, response.status_code = True, 200
+    return out
 
 
 @router.get("/{document_id}")

@@ -33,6 +33,7 @@ passwords and tokens.
 | 16 | The worker, or the API, does more than its job | Separate database roles with narrow grants | `test_ingest.py::test_roles_cannot_do_more_than_their_job` |
 | 17 | A user deletes a document they may only read, or cannot see | Core rule, then a row-level security delete policy | `test_delete.py::test_who_may_delete_in_code_and_in_the_database`, `test_delete.py::test_deleting_a_hidden_document_looks_like_deleting_a_missing_one` |
 | 18 | A deleted document lives on in chunks, vectors or file storage | Chunks cascade with the row; the file is removed, with retries | `test_delete.py::test_delete_leaves_nothing_behind`, `test_delete.py::test_deleting_while_the_worker_is_embedding_leaves_nothing` |
+| 19 | Duplicate detection reveals that another user has a file | Only your own uploads are compared | `test_retries.py::test_another_users_copy_is_not_revealed` |
 
 ## Gaps we know about
 

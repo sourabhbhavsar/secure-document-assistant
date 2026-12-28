@@ -1,4 +1,4 @@
-.PHONY: env up down migrate seed run requeue reindex logs test lint
+.PHONY: env up down migrate seed run reindex logs test lint
 
 env:   ## create .env with random passwords and secrets
 	@test ! -e .env || { echo ".env already exists; delete it first to recreate"; exit 1; }
@@ -29,14 +29,11 @@ seed:    ## load Alice, Bob and their documents
 run:   ## start the API on http://localhost:8000
 	uv run uvicorn app.api.main:app --reload
 
-requeue: ## queue unfinished uploads again
-	docker compose exec worker .venv/bin/python -m app.worker.requeue
-
 reindex: ## split and embed every document again
 	docker compose exec worker .venv/bin/python -m app.worker.reindex
 
 logs:   ## follow the worker's log
-	docker compose logs -f worker
+	docker compose logs -f worker sweeper
 
 test:
 	uv run pytest -v

@@ -105,7 +105,9 @@ $("upload").addEventListener("submit", async (event) => {
     return;
   }
   $("upload").reset();
-  $("upload-message").textContent = `${body.title} is ${body.status}.`;
+  $("upload-message").textContent = body.duplicate
+    ? `You already uploaded this file as ${body.title} (${body.visibility}).`
+    : `${body.title} is ${body.status}.`;
   await loadDocuments();
 });
 

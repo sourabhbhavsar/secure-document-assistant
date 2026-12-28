@@ -78,6 +78,8 @@ class Document(_Row, Base):
     __table_args__ = (
         CheckConstraint(_one_of("visibility", VISIBILITIES), name="visibility"),
         CheckConstraint(_one_of("status", STATUSES), name="status"),
+        # One copy of a file per owner per workspace.
+        UniqueConstraint("workspace_id", "owner_id", "content_hash", name="uq_documents_content"),
         # The owner must be a member of the document's workspace.
         ForeignKeyConstraint(
             ["workspace_id", "owner_id"],
@@ -96,6 +98,8 @@ class Document(_Row, Base):
     storage_key: Mapped[str | None] = mapped_column(Text)
     content_hash: Mapped[str | None] = mapped_column(Text)
     size_bytes: Mapped[int | None]
+    # Times processing has started without finishing.
+    attempts: Mapped[int] = mapped_column(server_default="0")
     # Why processing failed. Shown to people who may read the document.
     error: Mapped[str | None] = mapped_column(Text)
 
