@@ -27,7 +27,7 @@ class RedisQueue:
             "app.worker.jobs.ingest",
             str(document_id),
             retry=Retry(max=3, interval=[10, 30, 60]),
-            job_timeout=300,
+            job_timeout=900,  # a long PDF takes a while to embed locally
         )
 
 

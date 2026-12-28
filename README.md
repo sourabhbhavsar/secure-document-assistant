@@ -2,7 +2,7 @@
 
 A multi-user document assistant, built as a follow-along tutorial for backend engineers moving into applied AI.
 
-> **Status: M1 is complete, M2 is in progress.** Users can log in and read the documents they are allowed to see, row-level security enforces the same rule a second time, and leakage tests check both against random users and documents. Uploads are processed in the background into searchable chunks. There is no answering yet, so there are no results to report.
+> **Status: M1 is complete, M2 is in progress.** Users can log in and read the documents they are allowed to see, row-level security enforces the same rule a second time, and leakage tests check both against random users and documents. Uploads are processed in the background into chunks with embeddings. There is no answering yet, so there are no results to report.
 
 ## What it will be
 
@@ -61,7 +61,8 @@ Work through them in order, because each depends on the one before.
 
 ## Run it
 
-You need Docker and [uv](https://docs.astral.sh/uv/).
+You need Docker, [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com) with the
+`nomic-embed-text` model (`ollama pull nomic-embed-text`).
 
 ```
 make env     # creates .env with random passwords and secrets
@@ -69,6 +70,7 @@ uv sync      # installs Python 3.12 and the dependencies
 make up      # starts Postgres with pgvector and file storage (SeaweedFS), the queue (Redis) and the worker
 make migrate # creates the tables
 make seed    # loads Alice, Bob and their documents
+make reindex # embeds them
 make test
 make run     # then open http://localhost:8000
 ```

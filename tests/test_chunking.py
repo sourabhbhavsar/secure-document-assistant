@@ -55,7 +55,7 @@ def test_a_single_page_keeps_its_first_and_last_lines():
     [("hr-compensation-policy-2026.pdf", "CANARY-HR-PDF-4C9B"), ("llm-quick-guide.pdf", "Token")],
 )
 def test_sample_pdfs_can_be_read(name, expected):
-    pieces = extract(name, (SAMPLES / name).read_bytes())
+    _, pieces = extract(name, (SAMPLES / name).read_bytes())
     assert expected in " ".join(p.text for p in pieces)
 
 

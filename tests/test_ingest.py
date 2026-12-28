@@ -10,8 +10,8 @@ from sqlalchemy.orm import Session
 from app.core.ingest import ingest_document
 from app.db.identity import act_as
 from app.db.models import Chunk
-from seed.load import ALICE, BOB, COMPANY
-from tests.conftest import bearer, login
+from seed.load import ALICE, BOB, COMPANY, seed_id
+from tests.conftest import FakeEmbedder, bearer, login
 
 pytestmark = pytest.mark.db
 
@@ -34,9 +34,15 @@ def _upload(client, name="notes.md", data=b"# Notes\n\nCANARY-UPLOAD"):
     return uuid.UUID(body["id"]), headers
 
 
-def _ingest(migrated, storage, document_id):
+def _ingest(migrated, storage, document_id, embedder=None):
     with Session(create_engine(migrated["worker"])) as session:
-        ingest_document(session, storage, document_id)
+        ingest_document(session, storage, embedder or FakeEmbedder(), document_id)
+
+
+def _vectors(migrated, document_id):
+    query = select(Chunk).where(Chunk.document_id == document_id).order_by(Chunk.position)
+    with Session(create_engine(migrated["owner"])) as session:
+        return [(c.embedding_model, c.embedding) for c in session.scalars(query)]
 
 
 def _chunks_seen_by(migrated, user, document_id):
@@ -99,6 +105,56 @@ def test_an_upload_still_succeeds_when_the_queue_is_down(client, queue):
     queue.broken = True
     document_id, headers = _upload(client)
     assert client.get(f"/documents/{document_id}", headers=headers).json()["status"] == "queued"
+
+
+def test_every_chunk_is_stored_with_its_vector_and_model(client, migrated, storage):
+    document_id, _ = _upload(client)
+    _ingest(migrated, storage, document_id)
+    [(model, vector)] = _vectors(migrated, document_id)
+    assert (model, len(vector)) == ("fake-model", 768)
+
+
+class Offline(FakeEmbedder):
+    def embed_documents(self, texts):
+        raise ConnectionError("model server is down")
+
+
+class WrongSize(FakeEmbedder):
+    def embed_documents(self, texts):
+        return [[1.0] * 384 for _ in texts]
+
+
+@pytest.mark.parametrize(
+    "embedder, error", [(Offline(), ConnectionError), (WrongSize(), ValueError)]
+)
+def test_a_failing_model_leaves_no_half_done_document(client, migrated, storage, embedder, error):
+    document_id, headers = _upload(client)
+    with pytest.raises(error):
+        _ingest(migrated, storage, document_id, embedder)
+    assert _vectors(migrated, document_id) == []
+    assert client.get(f"/documents/{document_id}", headers=headers).json()["status"] != "ready"
+
+
+def test_overlapping_chunks_do_not_repeat_text_in_the_document(client, migrated, storage):
+    original = "# Long\n\n" + " ".join(f"w{n}" for n in range(1000))
+    document_id, headers = _upload(client, data=original.encode())
+    _ingest(migrated, storage, document_id)
+    assert len(_vectors(migrated, document_id)) > 1
+    assert client.get(f"/documents/{document_id}", headers=headers).json()["content"] == original
+
+
+def test_a_seeded_document_is_embedded_without_changing_it(client, migrated, storage):
+    document_id = seed_id("salary-bands-2026.md")
+    headers = bearer(login(client, "alice@example.com").json()["access_token"])
+    before = client.get(f"/documents/{document_id}", headers=headers).json()["content"]
+    with create_engine(migrated["owner"]).begin() as connection:
+        connection.execute(
+            text("UPDATE documents SET status = 'queued' WHERE id = :id"), {"id": document_id}
+        )
+    _ingest(migrated, storage, document_id)
+    after = client.get(f"/documents/{document_id}", headers=headers).json()
+    assert (after["status"], after["content"]) == ("ready", before)
+    assert all(model == "fake-model" for model, _ in _vectors(migrated, document_id))
 
 
 @pytest.mark.parametrize(
