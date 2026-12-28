@@ -6,8 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.api.auth import Db, current_user
-from app.config import Settings, get_settings
-from app.core.embeddings import Embedder, openai_compatible_embedder
+from app.core.embeddings import Embedder, get_embedder
 from app.core.search import search
 from app.db.models import User
 
@@ -27,14 +26,6 @@ class PassageOut(BaseModel):
     page_end: int | None
     text: str
     similarity: float
-
-
-def get_embedder(settings: Annotated[Settings, Depends(get_settings)]) -> Embedder:
-    return openai_compatible_embedder(
-        settings.embedding_url,
-        settings.embedding_model,
-        settings.embedding_api_key.get_secret_value(),
-    )
 
 
 # POST, so the question does not end up in URLs and access logs.

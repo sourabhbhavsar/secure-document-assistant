@@ -17,10 +17,10 @@ from sqlalchemy import create_engine, select, text
 from sqlalchemy.orm import Session
 
 from app.api.main import app
-from app.api.search import get_embedder
 from app.config import Settings, get_settings
 from app.core import access
 from app.core.auth import create_token
+from app.core.embeddings import get_embedder
 from app.core.search import nearest
 from app.db.engine import get_session
 from app.db.identity import act_as

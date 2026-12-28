@@ -4,9 +4,13 @@ Ollama does locally; a hosted provider is a change of settings. Vectors from dif
 models cannot be compared, so the model's name is stored with every vector.
 """
 
-from typing import Protocol
+from functools import lru_cache
+from typing import Annotated, Protocol
 
+from fastapi import Depends
 from langchain_openai import OpenAIEmbeddings
+
+from app.config import Settings, get_settings
 
 DIMENSIONS = 768  # the size of the database column
 
@@ -17,7 +21,9 @@ class Embedder(Protocol):
     def embed_documents(self, texts: list[str]) -> list[list[float]]: ...
 
 
+@lru_cache
 def openai_compatible_embedder(url: str, model: str, api_key: str) -> Embedder:
+    """One client per process for each configuration, so its connections are reused."""
     return OpenAIEmbeddings(
         base_url=url,
         model=model,
@@ -27,6 +33,15 @@ def openai_compatible_embedder(url: str, model: str, api_key: str) -> Embedder:
         chunk_size=32,  # texts per request
         timeout=60,
         max_retries=2,
+    )
+
+
+def get_embedder(settings: Annotated[Settings, Depends(get_settings)]) -> Embedder:
+    """For the API and the worker, whose settings have the same embedding fields."""
+    return openai_compatible_embedder(
+        settings.embedding_url,
+        settings.embedding_model,
+        settings.embedding_api_key.get_secret_value(),
     )
 
 

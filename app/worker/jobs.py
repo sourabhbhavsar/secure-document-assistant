@@ -7,7 +7,7 @@ from rq import get_current_job
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.core.embeddings import openai_compatible_embedder
+from app.core.embeddings import get_embedder
 from app.core.ingest import ingest_document, mark_failed
 from app.core.storage import get_storage
 from app.worker.config import get_worker_settings
@@ -18,12 +18,9 @@ def ingest(document_id: str) -> None:
     log = structlog.get_logger().bind(document_id=document_id)
     with Session(create_engine(settings.worker_database_url)) as session:
         try:
-            embedder = openai_compatible_embedder(
-                settings.embedding_url,
-                settings.embedding_model,
-                settings.embedding_api_key.get_secret_value(),
+            ingest_document(
+                session, get_storage(settings), get_embedder(settings), uuid.UUID(document_id)
             )
-            ingest_document(session, get_storage(settings), embedder, uuid.UUID(document_id))
             log.info("ingest_finished")
         except Exception as error:
             # Type only: a message or traceback can quote the document.

@@ -3,7 +3,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from app.api.main import app
-from app.api.search import get_embedder
+from app.core.embeddings import get_embedder
 from app.core.ingest import replace_chunks
 from app.core.search import nearest
 from app.db.models import Document
