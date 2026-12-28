@@ -1,4 +1,4 @@
-# Threat model (M1, M2)
+# Threat model (M1 to M3)
 
 ## What we protect
 
@@ -35,6 +35,8 @@ passwords and tokens.
 | 18 | A deleted document lives on in chunks, vectors or file storage | Chunks cascade with the row; the file is removed, with retries | `test_delete.py::test_delete_leaves_nothing_behind`, `test_delete.py::test_deleting_while_the_worker_is_embedding_leaves_nothing` |
 | 19 | Duplicate detection reveals that another user has a file | Only your own uploads are compared | `test_retries.py::test_another_users_copy_is_not_revealed` |
 | 20 | A document carries instructions meant for the model | Flagged for the owner. Containment at answer time comes in M3 | `test_injection.py::test_instruction_like_text_is_flagged` |
+| 21 | Search returns a passage the user may not read | The permission rule is inside the search query; row-level security behind it | `test_leakage.py::test_no_user_ever_sees_a_document_they_may_not`, `test_search.py::test_bob_gets_nothing_from_alices_file_however_close_it_is` |
+| 22 | Hidden documents crowd permitted ones out of the results | Filtering happens before ranking | `test_search.py::test_hidden_passages_do_not_take_up_places_in_the_results` |
 
 ## Gaps we know about
 

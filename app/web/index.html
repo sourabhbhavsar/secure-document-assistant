@@ -55,6 +55,18 @@
       <p class="hint">Copy the ID of a private file, log in as someone else, and try to open it.</p>
     </section>
 
+    <div class="stack">
+    <section class="card">
+      <form id="search">
+        <label>Search your documents
+          <input id="question" maxlength="1000" placeholder="What are the salary bands?" required>
+        </label>
+        <button>Search</button>
+      </form>
+      <p id="search-message" class="hint" role="status"></p>
+      <ol id="results"></ol>
+    </section>
+
     <section class="card">
       <h2 id="title">No document selected</h2>
       <p id="meta" class="hint"></p>
@@ -62,6 +74,7 @@
       <pre id="content"></pre>
       <button id="delete" class="danger" hidden>Delete document</button>
     </section>
+    </div>
   </main>
 
   <script src="/static/app.js"></script>

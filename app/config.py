@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     # Job queue. Holds the password, hence secret.
     redis_url: SecretStr | None = None
 
+    # Embeds the question for search. Must be the same model the worker used.
+    embedding_url: str = "http://localhost:11434/v1"
+    embedding_model: str = "nomic-embed-text"
+    embedding_api_key: SecretStr = SecretStr("ollama")
+
     @field_validator("jwt_secret")
     @classmethod
     def _strong_secret(cls, value: SecretStr) -> SecretStr:
